@@ -1235,19 +1235,19 @@ void TextureIORequest::LoadResource(void)
 			if (n == 4)
 			{
 				D3DContext::getSingleton().m_d3dDeviceSec.Enter();
-				res->CreateTexture(x, y, 0, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED);
+				res->CreateTexture(x, y, ResourceMgr::getSingleton().m_NonDDSMipLevels, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED);
 				D3DContext::getSingleton().m_d3dDeviceSec.Leave();
 			}
 			else if (n == 3)
 			{
 				D3DContext::getSingleton().m_d3dDeviceSec.Enter();
-				res->CreateTexture(x, y, 0, 0, D3DFMT_X8R8G8B8, D3DPOOL_MANAGED);
+				res->CreateTexture(x, y, ResourceMgr::getSingleton().m_NonDDSMipLevels, 0, D3DFMT_X8R8G8B8, D3DPOOL_MANAGED);
 				D3DContext::getSingleton().m_d3dDeviceSec.Leave();
 			}
 			else if (n == 1)
 			{
 				D3DContext::getSingleton().m_d3dDeviceSec.Enter();
-				res->CreateTexture(x, y, 0, 0, D3DFMT_L8, D3DPOOL_MANAGED);
+				res->CreateTexture(x, y, ResourceMgr::getSingleton().m_NonDDSMipLevels, 0, D3DFMT_L8, D3DPOOL_MANAGED);
 				D3DContext::getSingleton().m_d3dDeviceSec.Leave();
 			}
 			else

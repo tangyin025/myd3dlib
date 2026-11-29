@@ -454,8 +454,11 @@ namespace my
 
 		CacheSet m_CacheSet;
 
+		UINT m_NonDDSMipLevels;
+
 	public:
 		ResourceMgr(void)
+			: m_NonDDSMipLevels(0)
 		{
 		}
 
