@@ -42,6 +42,7 @@
 #include <boost/regex.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
+#include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/info_parser.hpp>
 #include <random>
 #include "DeleteCmpsDlg.h"
@@ -1351,15 +1352,25 @@ void CMainFrame::InitFileContext()
 			.def(luabind::constructor<>())
 			.def("parse", &xml_document_parse, luabind::pure_out_value(boost::placeholders::_3) + luabind::dependency(boost::placeholders::_1, boost::placeholders::_3))
 
+		, luabind::class_<boost::property_tree::ptree::value_type>("ptree_value")
+			.property("first", &boost::property_tree::ptree::value_type::first)
+			.property("second", &boost::property_tree::ptree::value_type::second)
+
 		, luabind::class_<boost::property_tree::ptree>("ptree")
 			.def(luabind::constructor<>())
 			.def("read_xml", luabind::tag_function<void(boost::property_tree::ptree&, const std::string&)>(
 				boost::bind((void (*)(const std::string&, boost::property_tree::ptree&, int, const std::locale&))boost::property_tree::read_xml, boost::placeholders::_2, boost::placeholders::_1, 0, std::locale())))
+			.def("read_json", luabind::tag_function<void(boost::property_tree::ptree&, const std::string&)>(
+				boost::bind((void (*)(const std::string&, boost::property_tree::ptree&, const std::locale&))boost::property_tree::read_json, boost::placeholders::_2, boost::placeholders::_1, std::locale())))
 			.def("read_info", luabind::tag_function<void(boost::property_tree::ptree&, const std::string&)>(
 				boost::bind((void (*)(const std::string&, boost::property_tree::ptree&, const std::locale&))boost::property_tree::read_info, boost::placeholders::_2, boost::placeholders::_1, std::locale())))
 			.property("data", (const std::string& (boost::property_tree::ptree::*)()const)& boost::property_tree::ptree::data)
 			.def("get", luabind::tag_function<std::string(boost::property_tree::ptree*, const char*, const std::string&)>(
 				boost::bind(&boost::property_tree::ptree::get<std::string>, boost::placeholders::_1, boost::bind(boost::value_factory<boost::property_tree::path>(), boost::placeholders::_2, '/'), boost::placeholders::_3)))
+			.property("childs", luabind::tag_function<boost::iterator_range<boost::property_tree::ptree::iterator>(boost::property_tree::ptree&)>(
+				boost::bind(&boost::make_iterator_range<boost::property_tree::ptree::iterator>,
+					boost::bind((boost::property_tree::ptree::iterator(boost::property_tree::ptree::*)())&boost::property_tree::ptree::begin, boost::placeholders::_1),
+					boost::bind((boost::property_tree::ptree::iterator(boost::property_tree::ptree::*)())&boost::property_tree::ptree::end, boost::placeholders::_1))), luabind::return_stl_iterator)
 
 		, luabind::class_<std::mt19937>("mt19937")
 			.def(luabind::constructor<>())
