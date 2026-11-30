@@ -912,7 +912,7 @@ my::AABB MeshComponent::CalculateAABB(void) const
 	return m_Mesh->CalculateAABB(m_MeshSubMeshId);
 }
 
-void MeshComponent::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void MeshComponent::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	_ASSERT(m_Actor);
 
@@ -1761,7 +1761,7 @@ my::AABB ClothComponent::CalculateAABB(void) const
 	return ret;
 }
 
-void ClothComponent::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void ClothComponent::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	if (!m_VertexData.empty())
 	{
@@ -2087,7 +2087,7 @@ void CircularEmitter::load(Archive& ar, const unsigned int version)
 	boost::serialization::stl::collection_load_impl<Archive, ParticleList>(ar, m_ParticleList, count, item_version);
 }
 
-void CircularEmitter::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void CircularEmitter::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	if (m_Material && (m_Material->m_PassMask & PassMask))
 	{

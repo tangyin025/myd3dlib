@@ -1126,7 +1126,7 @@ struct ScriptComponent : Component, luabind::wrap_base
 		//ptr->Component::OnGUI(ui_render, fElapsedTime, dim);
 	}
 
-	virtual void AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPos, const my::Vector3& TargetPos)
+	virtual void AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPosNotShadow, const my::Vector3& TargetPos)
 	{
 		if (PassMask & RenderPipeline::PassTypeToMask(RenderPipeline::PassTypeNormal))
 		{
@@ -1140,7 +1140,7 @@ struct ScriptComponent : Component, luabind::wrap_base
 
 			try
 			{
-				luabind::wrap_base::call<void>("AddToPipeline", frustum, pipeline, PassMask, ViewPos, TargetPos);
+				luabind::wrap_base::call<void>("AddToPipeline", frustum, pipeline, PassMask, ViewPosNotShadow, TargetPos);
 			}
 			catch (const luabind::error& e)
 			{
@@ -1149,9 +1149,9 @@ struct ScriptComponent : Component, luabind::wrap_base
 		}
 	}
 
-	static void default_AddToPipeline(Component* ptr, const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPos, const my::Vector3& TargetPos)
+	static void default_AddToPipeline(Component* ptr, const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPosNotShadow, const my::Vector3& TargetPos)
 	{
-		//ptr->Component::AddToPipeline(frustum, pipeline, PassMask, ViewPos, TargetPos);
+		//ptr->Component::AddToPipeline(frustum, pipeline, PassMask, ViewPosNotShadow, TargetPos);
 	}
 };
 

@@ -213,7 +213,7 @@ public:
 		return my::AABB::Invalid();
 	}
 
-	virtual void AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPos, const my::Vector3& TargetPos)
+	virtual void AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPosNotShadow, const my::Vector3& TargetPos)
 	{
 	}
 
@@ -429,7 +429,7 @@ public:
 
 	virtual my::AABB CalculateAABB(void) const;
 
-	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos);
+	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos);
 
 	void CreateTriangleMeshShape(my::OgreMesh * mesh, const char * TriangleMeshPath);
 
@@ -542,7 +542,7 @@ public:
 
 	virtual my::AABB CalculateAABB(void) const;
 
-	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos);
+	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos);
 
 	virtual void Update(float fElapsedTime);
 
@@ -732,7 +732,7 @@ public:
 		return TypeID;
 	}
 
-	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos);
+	virtual void AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos);
 };
 
 typedef boost::shared_ptr<CircularEmitter> CircularEmitterPtr;

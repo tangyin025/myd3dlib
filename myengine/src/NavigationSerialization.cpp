@@ -220,7 +220,7 @@ void Navigation::BuildQueryAndChunks(int MaxNodes)
 extern void drawMeshTile(duDebugDraw* dd, const dtNavMesh& mesh, const dtNavMeshQuery* query,
 	const dtMeshTile* tile, unsigned char flags);
 
-void Navigation::DebugDraw(struct duDebugDraw * dd, const my::Frustum & frustum, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void Navigation::DebugDraw(struct duDebugDraw * dd, const my::Frustum & frustum, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	struct Callback : public my::OctNode::QueryCallback
 	{

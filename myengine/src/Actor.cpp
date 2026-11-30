@@ -563,7 +563,7 @@ void Actor::SetLod(int Lod)
 	}
 }
 
-void Actor::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void Actor::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	for (int Lod = m_Lod; Lod < MaxLod; )
 	{
@@ -575,7 +575,7 @@ void Actor::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline
 				if ((*cmp_iter)->IsRequested()
 					&& ((*cmp_iter)->GetComponentType() != Component::ComponentTypeMesh || static_cast<MeshComponent*>(cmp_iter->get())->m_Mesh || static_cast<MeshComponent*>(cmp_iter->get())->m_MeshPath.empty()))
 				{
-					(*cmp_iter)->AddToPipeline(frustum, pipeline, PassMask, ViewPos, TargetPos);
+					(*cmp_iter)->AddToPipeline(frustum, pipeline, PassMask, ViewPosNotShadow, TargetPos);
 				}
 				else
 				{

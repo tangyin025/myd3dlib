@@ -682,7 +682,7 @@ my::AABB Terrain::CalculateAABB(void) const
 	return ret;
 }
 
-void Terrain::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPos, const my::Vector3 & TargetPos)
+void Terrain::AddToPipeline(const my::Frustum & frustum, RenderPipeline * pipeline, unsigned int PassMask, const my::Vector3 & ViewPosNotShadow, const my::Vector3 & TargetPos)
 {
 	_ASSERT(m_Actor);
 

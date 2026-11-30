@@ -244,7 +244,7 @@ void StaticMesh::Update(float fElapsedTime)
 
 }
 
-void StaticMesh::AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPos, const my::Vector3& TargetPos)
+void StaticMesh::AddToPipeline(const my::Frustum& frustum, RenderPipeline* pipeline, unsigned int PassMask, const my::Vector3& ViewPosNotShadow, const my::Vector3& TargetPos)
 {
 	_ASSERT(m_Actor);
 

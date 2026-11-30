@@ -1106,17 +1106,13 @@ void Client::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum & f
 		const my::Frustum & frustum;
 		RenderPipeline * pipeline;
 		unsigned int PassMask;
-		const my::Vector3 & ViewPos;
-		const my::Vector3 & TargetPos;
 		Client * client;
 		DWORD m_duDebugDrawPrimitives;
 
-		Callback(const my::Frustum & _frustum, RenderPipeline * _pipeline, unsigned int _PassMask, const my::Vector3 & _ViewPos, const my::Vector3 & _TargetPos, Client * _client)
+		Callback(const my::Frustum & _frustum, RenderPipeline * _pipeline, unsigned int _PassMask, Client * _client)
 			: frustum(_frustum)
 			, pipeline(_pipeline)
 			, PassMask(_PassMask)
-			, ViewPos(_ViewPos)
-			, TargetPos(_TargetPos)
 			, client(_client)
 			, m_duDebugDrawPrimitives(DU_DRAW_QUADS + 1)
 		{
@@ -1201,7 +1197,7 @@ void Client::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum & f
 
 			if (actor->IsRequested())
 			{
-				actor->AddToPipeline(frustum, pipeline, PassMask, ViewPos, TargetPos);
+				actor->AddToPipeline(frustum, pipeline, PassMask, client->m_Camera->m_Eye, client->m_ViewedCenter);
 			}
 
 			if (client->m_ShowNavigation && (PassMask & RenderPipeline::PassTypeToMask(RenderPipeline::PassTypeNormal)))
@@ -1212,7 +1208,7 @@ void Client::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum & f
 					if ((*cmp_iter)->GetComponentType() == Component::ComponentTypeNavigation)
 					{
 						Navigation* navi = dynamic_cast<Navigation*>(cmp_iter->get());
-						navi->DebugDraw(this, frustum, ViewPos, TargetPos);
+						navi->DebugDraw(this, frustum, client->m_Camera->m_Eye, client->m_ViewedCenter);
 					}
 				}
 			}
@@ -1223,7 +1219,7 @@ void Client::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum & f
 	// ! only valid when the camera eye is close to the viewed center, without considering shadow
 	my::Frustum dummy_ftm(frustum);
 	dummy_ftm.Near.d = Min(dummy_ftm.Near.d, dummy_ftm.Near.tangentLower(m_ViewedCenter, m_ViewedDist));
-	QueryEntity(dummy_ftm, &Callback(frustum, pipeline, PassMask, eye, m_ViewedCenter, this));
+	QueryEntity(dummy_ftm, &Callback(frustum, pipeline, PassMask, this));
 }
 
 void Client::AddEntity(my::OctEntity * entity, const my::AABB & aabb, float minblock, float threshold)

@@ -279,7 +279,6 @@ void CSnapshotDlg::DoSnapshot()
 		{
 			struct Callback : public my::OctNode::QueryCallback
 			{
-				const my::Vector3& eye;
 				const my::Frustum& frustum;
 				RenderPipeline* pipeline;
 				unsigned int PassMask;
@@ -288,9 +287,8 @@ void CSnapshotDlg::DoSnapshot()
 				CSnapshotDlg* pDlg;
 				RenderContext* rc;
 
-				Callback(const my::Vector3& _eye, const my::Frustum& _frustum, RenderPipeline* _pipeline, unsigned int _PassMask, CMainFrame* _pFrame, CChildView* _pView, CSnapshotDlg* _pDlg, RenderContext* _rc)
-					: eye(_eye)
-					, frustum(_frustum)
+				Callback(const my::Frustum& _frustum, RenderPipeline* _pipeline, unsigned int _PassMask, CMainFrame* _pFrame, CChildView* _pView, CSnapshotDlg* _pDlg, RenderContext* _rc)
+					: frustum(_frustum)
 					, pipeline(_pipeline)
 					, PassMask(_PassMask)
 					, pFrame(_pFrame)
@@ -341,11 +339,11 @@ void CSnapshotDlg::DoSnapshot()
 								&& PassMask & RenderPipeline::PassTypeToMask(RenderPipeline::PassTypeNormal))
 							{
 								Navigation* navi = dynamic_cast<Navigation*>(cmp_iter->get());
-								navi->DebugDraw(pDlg, frustum, eye, model_view_camera->m_LookAt);
+								navi->DebugDraw(pDlg, frustum, model_view_camera->m_Eye, model_view_camera->m_LookAt);
 							}
 							else
 							{
-								(*cmp_iter)->AddToPipeline(frustum, pipeline, PassMask, eye, model_view_camera->m_LookAt);
+								(*cmp_iter)->AddToPipeline(frustum, pipeline, PassMask, model_view_camera->m_Eye, model_view_camera->m_LookAt);
 							}
 						}
 					}
@@ -357,7 +355,7 @@ void CSnapshotDlg::DoSnapshot()
 			ASSERT_VALID(pFrame);
 			CChildView* pView = DYNAMIC_DOWNCAST(CChildView, pFrame->GetActiveView());
 			ASSERT_VALID(pView);
-			Callback cb(eye, frustum, pipeline, PassMask, pFrame, pView, pDlg, this);
+			Callback cb(frustum, pipeline, PassMask, pFrame, pView, pDlg, this);
 			pFrame->QueryEntity(frustum, &cb);
 		}
 	};

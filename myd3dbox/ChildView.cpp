@@ -301,21 +301,19 @@ void CChildView::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum
 		const my::Frustum & frustum;
 		RenderPipeline * pipeline;
 		unsigned int PassMask;
-		const my::Vector3 & ViewPos;
-		const my::Vector3 & TargetPos;
 		CMainFrame * pFrame;
 		CChildView * pView;
+		my::ModelViewerCamera * active_view_camera;
 		CMainFrame::ViewedActorSet::iterator insert_actor_iter;
 		int remaining_actor_count;
 
-		Callback(const my::Frustum& _frustum, RenderPipeline* _pipeline, unsigned int _PassMask, const my::Vector3& _ViewPos, const my::Vector3& _TargetPos, CMainFrame* _pFrame, CChildView* _pView)
+		Callback(const my::Frustum& _frustum, RenderPipeline* _pipeline, unsigned int _PassMask, CMainFrame* _pFrame, CChildView* _pView, my::ModelViewerCamera* _active_view_camera)
 			: frustum(_frustum)
 			, pipeline(_pipeline)
 			, PassMask(_PassMask)
-			, ViewPos(_ViewPos)
-			, TargetPos(_TargetPos)
 			, pFrame(_pFrame)
 			, pView(_pView)
+			, active_view_camera(_active_view_camera)
 			, insert_actor_iter(pFrame->m_ViewedActors.begin())
 			, remaining_actor_count(0)
 		{
@@ -327,7 +325,7 @@ void CChildView::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum
 
 			Actor * actor = static_cast<Actor *>(oct_entity);
 
-			if ((actor->m_OctAabb->Center() - TargetPos).magnitudeSq() > actor->m_CullingDistSq) // ! derestrict update sequence of attached actors
+			if ((actor->m_OctAabb->Center() - active_view_camera->m_LookAt).magnitudeSq() > actor->m_CullingDistSq) // ! derestrict update sequence of attached actors
 			{
 				return true;
 			}
@@ -359,12 +357,12 @@ void CChildView::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum
 
 				remaining_actor_count++;
 
-				actor->SetLod(my::Min(actor->CalculateLod((actor->m_OctAabb->Center() - ViewPos).magnitude()), Actor::MaxLod - 1));
+				actor->SetLod(my::Min(actor->CalculateLod((actor->m_OctAabb->Center() - active_view_camera->m_Eye).magnitude()), Actor::MaxLod - 1));
 			}
 
 			if (actor->IsRequested())
 			{
-				actor->AddToPipeline(frustum, pipeline, PassMask, ViewPos, TargetPos);
+				actor->AddToPipeline(frustum, pipeline, PassMask, active_view_camera->m_Eye, active_view_camera->m_LookAt);
 
 				if (pView->m_bShowNavigation && (PassMask & RenderPipeline::PassTypeToMask(RenderPipeline::PassTypeNormal)))
 				{
@@ -374,7 +372,7 @@ void CChildView::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum
 						if ((*cmp_iter)->GetComponentType() == Component::ComponentTypeNavigation)
 						{
 							Navigation* navi = dynamic_cast<Navigation*>(cmp_iter->get());
-							navi->DebugDraw(pView, frustum, ViewPos, TargetPos);
+							navi->DebugDraw(pView, frustum, active_view_camera->m_Eye, active_view_camera->m_LookAt);
 						}
 					}
 				}
@@ -386,7 +384,7 @@ void CChildView::QueryRenderComponent(const my::Vector3 & eye, const my::Frustum
 	//pFrame->m_emitter->m_Emitter->m_ParticleList.clear();
 	my::ModelViewerCamera* model_view_camera = dynamic_cast<my::ModelViewerCamera*>(
 		(pFrame->GetActiveView() ? DYNAMIC_DOWNCAST(CChildView, pFrame->GetActiveView()) : this)->m_Camera.get());
-	Callback cb(frustum, pipeline, PassMask, eye, model_view_camera->m_LookAt, pFrame, this);
+	Callback cb(frustum, pipeline, PassMask, pFrame, this, model_view_camera);
 	pFrame->QueryEntity(frustum, &cb);
 	//pFrame->m_emitter->AddToPipeline(frustum, pipeline, PassMask);
 
