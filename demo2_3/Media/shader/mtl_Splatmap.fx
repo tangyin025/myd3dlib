@@ -253,22 +253,21 @@ float4 OpaquePS( OPAQUE_VS_OUTPUT In ) : COLOR0
     float3 SkyLightDirVS = mul(g_SkyLightDir, (float3x3)g_View);
     float3 NormalVS = tex2D(NormalRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
     float SkyLightAmount = saturate(GetLigthAmount(In.PosWS, In.InvScreenDepth) * dot(NormalVS, SkyLightDirVS));
-    float3 SkyDiffuse = g_SkyLightColor.xyz * SkyLightAmount;
     float3 Ref = reflect(normalize(In.ViewVS), NormalVS);
-    float3 SpecularVS = tex2D(SpecularRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
-    float SkySpecular = DistributionGGX(SkyLightDirVS, Ref, SpecularVS.r) * g_SkyLightColor.w * SpecularVS.g * SkyLightAmount;
-    float4 Diffuse = float4(0,0,0,0);
+    float3 Specular = tex2D(SpecularRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
+    float SkySpecular = DistributionGGX(SkyLightDirVS, Ref, Specular.r) * g_SkyLightColor.w * Specular.g;
+    float3 Diffuse = float3(0,0,0);
 	if (In.Color.a >= 0.004)
-        Diffuse += tex2D(DiffuseTextureSampler0, In.Tex0) * In.Color.a;
+        Diffuse += tex2D(DiffuseTextureSampler0, In.Tex0).xyz * In.Color.a;
 	if (In.Color.r >= 0.004)
-		Diffuse += tex2D(DiffuseTextureSampler1, In.Tex0) * In.Color.r;
+		Diffuse += tex2D(DiffuseTextureSampler1, In.Tex0).xyz * In.Color.r;
 	if (In.Color.g >= 0.004)
-		Diffuse += tex2D(DiffuseTextureSampler2, In.Tex0) * In.Color.g;
+		Diffuse += tex2D(DiffuseTextureSampler2, In.Tex0).xyz * In.Color.g;
 	if (In.Color.b >= 0.004)
-		Diffuse += tex2D(DiffuseTextureSampler3, In.Tex0) * In.Color.b;
+		Diffuse += tex2D(DiffuseTextureSampler3, In.Tex0).xyz * In.Color.b;
 	float4 ScreenLight = tex2D(LightRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim);
-    float3 fres = g_AmbientColor.xyz * Fresnel(NormalVS, normalize(In.ViewVS), 5, SpecularVS.g);
-	float3 Final = Diffuse.xyz * (ScreenLight.xyz + SkyDiffuse) + ScreenLight.w + SkySpecular + fres;
+    float3 fres = Fresnel(NormalVS, normalize(In.ViewVS), 5) * g_AmbientColor.w * Specular.g * g_AmbientColor.xyz;
+	float3 Final = (Diffuse + SkySpecular) * g_SkyLightColor.xyz * SkyLightAmount + Diffuse * ScreenLight.xyz + ScreenLight.w + fres;
     return float4(lerp(Final, g_FogColor.xyz, In.fogFactor), 1);
 }
 

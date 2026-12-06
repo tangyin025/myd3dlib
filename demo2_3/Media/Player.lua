@@ -162,7 +162,7 @@ function PlayerBehavior:OnPxThreadControllerHit(arg)
 	print("controller hit: "..arg.other.Name)
 end
 function PlayerBehavior:OnPxThreadObstacleHit(arg)
-	print("obscale hit:..")
+	-- print("obscale hit:..")
 end
 function PlayerBehavior:OnGUI(ui_render,elapsedTime,dim)
 	-- print("BehaviorComponent:OnGUI",viewport.x,viewport.y)

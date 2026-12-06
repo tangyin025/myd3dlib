@@ -35,7 +35,7 @@ float4 LightPS( LIGHT_VS_OUTPUT In ) : COLOR0
     float3 ViewVS = normalize(PosVS - In.EyeVS);
     float3 Ref = reflect(ViewVS, NormalVS);
     float Specular = DistributionGGX(LightDir, Ref, SpecularVS.r) * In.Color.w * SpecularVS.g * LightAmount;
-    return float4(In.Color.xyz * LightAmount, Specular) * (1 - SplineInterpolate(clamp(LightDist / In.LightVS.w, 0, 1)));
+    return float4(In.Color.xyz * LightAmount, Specular) * (1 - smoothstep(0, In.LightVS.w, LightDist));
 }
 
 technique RenderScene

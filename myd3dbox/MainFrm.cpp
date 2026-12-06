@@ -1807,7 +1807,7 @@ void CMainFrame::OnFileNew()
 	InitialUpdateFrame(NULL, TRUE);
 	theApp.m_SkyLightCam->m_Euler = my::Vector3(D3DXToRadian(-45), 0, 0);
 	theApp.m_SkyLightColor = my::Vector4(my::sRGB8ToLinear(255), my::sRGB8ToLinear(255), my::sRGB8ToLinear(255), 1.0f);
-	theApp.m_AmbientColor = my::Vector4(my::sRGB8ToLinear(76), my::sRGB8ToLinear(76), my::sRGB8ToLinear(76), 0.3f);
+	theApp.m_AmbientColor = my::Vector4(my::sRGB8ToLinear(148), my::sRGB8ToLinear(148), my::sRGB8ToLinear(148), 1.0f);
 	theApp.m_FogColor = my::Vector4(my::sRGB8ToLinear(132), my::sRGB8ToLinear(141), my::sRGB8ToLinear(155), 0.01f);
 	theApp.m_BkColor = D3DCOLOR_ARGB(0, 66, 75, 121);
 	OnSelChanged();

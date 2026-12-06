@@ -181,26 +181,9 @@ float DistributionGGX(float3 N, float3 H, float roughness)
     return nom / denom2;
 }
 
-float Fresnel(float3 Normal, float3 View, float FresExp, float ReflStrength)
+float Fresnel(float3 Normal, float3 View, float FresExp)
 {
-	return pow(1.0 - abs(dot(Normal, View)), FresExp) * ReflStrength;
-}
-
-float3 RotateAngleAxis(float3 v, float a, float3 N)
-{
-	float sin_a, cos_a;
-	sincos(a, sin_a, cos_a);
-	float Nxx = N.x * N.x;
-	float Nyy = N.y * N.y;
-	float Nzz = N.z * N.z;
-	float Nxy = N.x * N.y;
-	float Nyz = N.y * N.z;
-	float Nzx = N.z * N.x;
-	float3x3 mRotation = {
-		Nxx * (1 - cos_a) + cos_a,			Nxy * (1 - cos_a) + N.z * sin_a,	Nzx * (1 - cos_a) - N.y * sin_a,
-		Nxy * (1 - cos_a) - N.z * sin_a,	Nyy * (1 - cos_a) + cos_a,			Nyz * (1 - cos_a) + N.x * sin_a,
-		Nzx * (1 - cos_a) + N.y * sin_a,	Nyz * (1 - cos_a) - N.x * sin_a,	Nzz * (1 - cos_a) + cos_a};
-	return mul(v, mRotation);
+	return pow(1.0 - abs(dot(Normal, View)), FresExp);
 }
 
 float GetLigthAmountLayer(float4 ShadowCoord, sampler TexSamp, float bias)
@@ -291,17 +274,4 @@ float ScreenDoorTransparency(float Alpha, float2 SPos)
 		16.0 / 17.0, 8.0 / 17.0, 14.0 / 17.0, 6.0 / 17.0
 	};
 	return Alpha - thresholdMatrix[SPos.x % 4][SPos.y % 4];
-}
-
-float SplineInterpolate(float t)
-{
-	return t + t * (1 - t) * ((t - 1) + t);
-}
-
-float2 SphericalMappingRH(float3 dir)
-{
-	// ! ​​UV跳变引发Mipmap降级、低层级纹理边缘混合、产生边界裂缝
-    float u = 0.5 + atan2(dir.x, -dir.z) / (2.0 * PI); // 经度 → U
-    float v = 0.5 - asin(dir.y) / PI;  
-	return float2(u, v);
 }
