@@ -490,15 +490,26 @@ bool Client::IsDeviceAcceptable(
 	D3DFORMAT BackBufferFormat,
 	bool bWindowed)
 {
-	if( FAILED( m_d3d9->CheckDeviceFormat( pCaps->AdapterOrdinal, pCaps->DeviceType,
-		AdapterFormat, D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING,
-		D3DRTYPE_TEXTURE, BackBufferFormat ) ) )
-		return false;
+	// Each pixel shader is allowed anywhere from 512 up to the number of slots in
+	// MaxPixelShader30InstructionSlots (not more than 32768). The number of
+	// instructions run can be much higher because of the looping support.
+    if( pCaps->PixelShaderVersion < D3DPS_VERSION( 3, 0 ) )
+    {
+        return false;
+    }
 
-	if( pCaps->PixelShaderVersion < D3DPS_VERSION( 2, 0 ) )
-		return false;
+    // Skip backbuffer formats that don't support alpha blending
+    if( FAILED( m_d3d9->CheckDeviceFormat( pCaps->AdapterOrdinal,
+                                         pCaps->DeviceType,
+                                         AdapterFormat,
+                                         D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING,
+                                         D3DRTYPE_TEXTURE,
+                                         BackBufferFormat ) ) )
+    {
+        return false;
+    }
 
-	return true;
+    return true;
 }
 
 bool Client::ModifyDeviceSettings(

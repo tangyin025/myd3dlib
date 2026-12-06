@@ -13,15 +13,15 @@
 	<w>1.000000000e+00</w>
 </SkyLightColor>
 <AmbientColor>
-	<x>3.000000119e-01</x>
-	<y>3.000000119e-01</y>
-	<z>3.000000119e-01</z>
-	<w>3.000000119e-01</w>
+	<x>3.021255136e-01</x>
+	<y>3.021255136e-01</y>
+	<z>3.021255136e-01</z>
+	<w>1.000000000e+00</w>
 </AmbientColor>
 <FogColor>
-	<x>5.180000067e-01</x>
-	<y>5.529999733e-01</y>
-	<z>6.079999804e-01</z>
+	<x>2.348952740e-01</x>
+	<y>2.715774477e-01</y>
+	<z>3.344578147e-01</z>
 	<w>9.999999776e-03</w>
 </FogColor>
 <BkColor>4344697</BkColor>
@@ -471,8 +471,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
@@ -517,8 +517,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
@@ -563,8 +563,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
@@ -609,8 +609,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
@@ -655,8 +655,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
@@ -701,8 +701,8 @@ AAAAAAAAgEIAAAAAAACAPwAAAAAAAAD/
 								<m_Shader>shader/mtl_simpletexture2.fx</m_Shader>
 								<m_PassMask>8</m_PassMask>
 								<m_CullMode>2</m_CullMode>
-								<m_ZEnable>0</m_ZEnable>
-								<m_ZWriteEnable>1</m_ZWriteEnable>
+								<m_ZEnable>1</m_ZEnable>
+								<m_ZWriteEnable>0</m_ZWriteEnable>
 								<m_ZFunc>7</m_ZFunc>
 								<m_AlphaTestEnable>0</m_AlphaTestEnable>
 								<m_AlphaRef>1</m_AlphaRef>
