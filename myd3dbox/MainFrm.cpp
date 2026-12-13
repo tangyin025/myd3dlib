@@ -1806,9 +1806,9 @@ void CMainFrame::OnFileNew()
 	m_wndOutliner.OnInitItemList();
 	InitialUpdateFrame(NULL, TRUE);
 	theApp.m_SkyLightCam->m_Euler = my::Vector3(D3DXToRadian(-45), 0, 0);
-	theApp.m_SkyLightColor = my::Vector4(my::sRGB8ToLinear(255), my::sRGB8ToLinear(255), my::sRGB8ToLinear(255), 1.0f);
-	theApp.m_AmbientColor = my::Vector4(my::sRGB8ToLinear(148), my::sRGB8ToLinear(148), my::sRGB8ToLinear(148), 1.0f);
-	theApp.m_FogColor = my::Vector4(my::sRGB8ToLinear(132), my::sRGB8ToLinear(141), my::sRGB8ToLinear(155), 0.01f);
+	theApp.m_SkyLightColor = my::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	theApp.m_AmbientColor = my::Vector4(0.3f, 0.3f, 0.3f, 0.3f);
+	theApp.m_FogColor = my::Vector4(0.518f, 0.553f, 0.608f, 0.01f);
 	theApp.m_BkColor = D3DCOLOR_ARGB(0, 66, 75, 121);
 	OnSelChanged();
 	CChildView * pView = DYNAMIC_DOWNCAST(CChildView, GetActiveView());

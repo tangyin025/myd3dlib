@@ -31,9 +31,9 @@ RenderPipeline::RenderPipeline(void)
 	, m_CascadeLayerCent(0.022430079057813, 0.0048506590537727, 0.00068016158184037, 2.8240716346772e-05)
 	, m_CascadeLayerBias(0.001f, 0.001f, 0.001f, 0.001f)
 	, m_SkyLightCam(new my::OrthoCamera(30.0f, 30.0f, -100, 100))
-	, m_SkyLightColor(sRGB8ToLinear(255), sRGB8ToLinear(255), sRGB8ToLinear(255), 1.0f)
-	, m_AmbientColor(sRGB8ToLinear(148), sRGB8ToLinear(148), sRGB8ToLinear(148), 1.0f)
-	, m_FogColor(sRGB8ToLinear(132), sRGB8ToLinear(141), sRGB8ToLinear(155), 0.01f)
+	, m_SkyLightColor(1.0f, 1.0f, 1.0f, 1.0f)
+	, m_AmbientColor(0.3f, 0.3f, 0.3f, 0.3f)
+	, m_FogColor(0.518f, 0.553f, 0.608f, 0.01f)
 	, m_BkColor(D3DCOLOR_ARGB(0, 66, 75, 121))
 	, handle_Time(NULL)
 	, handle_ScreenDim(NULL)
@@ -620,12 +620,10 @@ void RenderPipeline::OnRender(
 	}
 
 	V(pd3dDevice->SetRenderState(D3DRS_FILLMODE, !pRC->m_WireFrame ? D3DFILL_SOLID : D3DFILL_WIREFRAME));
-	V(pd3dDevice->SetRenderState(D3DRS_SRGBWRITEENABLE, TRUE));
 	RenderAllObjects(pd3dDevice, PassTypeOpaque, pRC, fTime, fElapsedTime);
 
 	V(pd3dDevice->StretchRect(pRC->m_OpaqueRT.GetNextTarget()->GetSurfaceLevel(0), NULL, pRC->m_OpaqueRT.GetNextSource()->GetSurfaceLevel(0), NULL, D3DTEXF_NONE));
 	m_SimpleSample->SetTexture(handle_OpaqueRT, pRC->m_OpaqueRT.GetNextSource().get());
-	V(pd3dDevice->SetRenderState(D3DRS_SRGBWRITEENABLE, FALSE));
 	RenderAllObjects(pd3dDevice, PassTypeTransparent, pRC, fTime, fElapsedTime);
 
 	pRC->m_OpaqueRT.Flip();

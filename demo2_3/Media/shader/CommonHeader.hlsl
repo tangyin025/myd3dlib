@@ -251,13 +251,6 @@ float GetFogFactor(float depth)
 	return 1.0 - exp(-f * f);
 }
 
-float3 LinearToSRGB(float3 c)
-{
-	// ! This instruction could be expanded as exp(src1 * log(src0)), log(0) == -INF
-	// https://stackoverflow.com/questions/7486842/pow0-2-2-gives-1-in-a-hlsl-pixel-shader
-	return pow(c, 1.0 / 2.2);
-}
-
 float3 ReconstructPosVS(float2 TanHalfFov, float2 uv, float d)
 {
 	float2 ndc = float2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);  // VPOS 的 y 是自上而下
