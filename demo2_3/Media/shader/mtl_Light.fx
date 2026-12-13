@@ -7,7 +7,6 @@ struct LIGHT_VS_OUTPUT
 	float4 Pos				: SV_Position;
 	float4 Color			: COLOR0;
 	float4 LightVS			: TEXCOORD0;
-	float3 EyeVS			: TEXCOORD1;
 };
 
 LIGHT_VS_OUTPUT LightVS( VS_INPUT In )
@@ -19,7 +18,6 @@ LIGHT_VS_OUTPUT LightVS( VS_INPUT In )
 	float4 LightWS = TransformLightWS(In);
 	Output.LightVS.xyz = mul(float4(LightWS.xyz, 1.0), g_View).xyz;
 	Output.LightVS.w = LightWS.w;
-	Output.EyeVS = mul(float4(g_Eye, 1.0), g_View).xyz;
 	return Output;
 }
 
@@ -31,11 +29,12 @@ float4 LightPS( LIGHT_VS_OUTPUT In ) : COLOR0
 	float3 LightDir = In.LightVS.xyz - PosVS;
 	float LightDist = length(LightDir);
 	LightDir = LightDir / LightDist;
-    float LightAmount = saturate(dot(NormalVS, LightDir));
-    float3 ViewVS = normalize(PosVS - In.EyeVS);
-    float3 Ref = reflect(ViewVS, NormalVS);
-    float Specular = DistributionGGX(LightDir, Ref, SpecularVS.r) * In.Color.w * SpecularVS.g * LightAmount;
-    return float4(In.Color.xyz * LightAmount, Specular) * (1 - smoothstep(0, In.LightVS.w, LightDist));
+    float NdotL = max(dot(NormalVS, LightDir), 0.0f);
+    float3 ViewVS = normalize(-PosVS);
+    float3 H = normalize(LightDir + ViewVS);
+	float shininess = exp2(SpecularVS.r * 10.0f) + 1.0f;
+    float Specular = pow(max(dot(NormalVS, H), 0.0f), shininess) * (shininess + 8.0) / (8.0 * PI) * In.Color.w * SpecularVS.g * smoothstep(0.0f, 0.1f, NdotL);
+    return float4(In.Color.xyz * NdotL, Specular) * (1 - smoothstep(0, In.LightVS.w, LightDist));
 }
 
 technique RenderScene

@@ -243,7 +243,7 @@ OPAQUE_VS_OUTPUT OpaqueVS( VS_INPUT In )
 	Output.InvScreenDepth = Output.Pos.w / Output.Pos.z;
 	Output.Tex0 = TransformUV(In) * g_TextureScale;
     Output.Color = TransformColor(In);
-    Output.ViewVS = mul(Output.PosWS.xyz - g_Eye, (float3x3)g_View); // ! dont normalize here
+    Output.ViewVS = mul(g_Eye - Output.PosWS.xyz, (float3x3)g_View); // ! dont normalize here
 	Output.fogFactor = GetFogFactor(length(Output.ViewVS));
     return Output;    
 }
@@ -252,10 +252,12 @@ float4 OpaquePS( OPAQUE_VS_OUTPUT In ) : COLOR0
 {
     float3 SkyLightDirVS = mul(g_SkyLightDir, (float3x3)g_View);
     float3 NormalVS = tex2D(NormalRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
-    float SkyLightAmount = saturate(GetLigthAmount(In.PosWS, In.InvScreenDepth) * dot(NormalVS, SkyLightDirVS));
-    float3 Ref = reflect(normalize(In.ViewVS), NormalVS);
+    float SkyLightAmount = GetLigthAmount(In.PosWS, In.InvScreenDepth);
+	float NdotL = max(dot(NormalVS, SkyLightDirVS), 0.0f);
+    float3 H = normalize(SkyLightDirVS + normalize(In.ViewVS));
     float3 Specular = tex2D(SpecularRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
-    float SkySpecular = DistributionGGX(SkyLightDirVS, Ref, Specular.r) * g_SkyLightColor.w * Specular.g;
+	float shininess = exp2(Specular.r * 10.0f) + 1.0f;
+	float SkySpecular = pow(max(dot(NormalVS, H), 0.0f), shininess) * (shininess + 8.0) / (8.0 * PI) * g_SkyLightColor.w * Specular.g * smoothstep(0.0f, 0.1f, NdotL);
     float3 Diffuse = float3(0,0,0);
 	if (In.Color.a >= 0.004)
         Diffuse += tex2D(DiffuseTextureSampler0, In.Tex0).xyz * In.Color.a;
@@ -266,9 +268,9 @@ float4 OpaquePS( OPAQUE_VS_OUTPUT In ) : COLOR0
 	if (In.Color.b >= 0.004)
 		Diffuse += tex2D(DiffuseTextureSampler3, In.Tex0).xyz * In.Color.b;
 	float4 ScreenLight = tex2D(LightRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim);
-    float3 fres = Fresnel(NormalVS, normalize(In.ViewVS), 5) * g_AmbientColor.w * Specular.g * g_AmbientColor.xyz;
-	float3 Final = (Diffuse + SkySpecular) * g_SkyLightColor.xyz * SkyLightAmount + Diffuse * ScreenLight.xyz + ScreenLight.w + fres;
-    return float4(lerp(Final, g_FogColor.xyz, In.fogFactor), 1);
+    float3 fres = Fresnel(NormalVS, normalize(In.ViewVS), 5.0f) * g_AmbientColor.w * g_AmbientColor.xyz;
+	float3 Final = (Diffuse * NdotL + SkySpecular) * g_SkyLightColor.xyz * SkyLightAmount + Diffuse * ScreenLight.xyz + ScreenLight.w + fres;
+    return float4(lerp(pow(Final, 1.0f / 2.2f), g_FogColor.xyz, In.fogFactor), 1);
 }
 
 technique RenderScene

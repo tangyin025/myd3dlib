@@ -38,7 +38,7 @@ struct TRANSPARENT_VS_OUTPUT
     float2 texCoord0 : TEXCOORD0;
     float2 texCoord1 : TEXCOORD1;
     float2 texCoord2 : TEXCOORD2;
-    float3 ViewWS : TEXCOORD3;
+    float3 EyeVector : TEXCOORD3;
 	float fogFactor : TEXCOORD4;
 };
 
@@ -51,9 +51,8 @@ TRANSPARENT_VS_OUTPUT TransparentVS(VS_INPUT In)
     Output.texCoord0 = (Tex0 + g_Time * scroll) * scale;
     Output.texCoord1 = (Tex0 * 2.0 - g_Time * scroll) * scale;
     Output.texCoord2 = (Tex0 / 2.0 + g_Time * scroll) * scale;
-    Output.ViewWS = PosWS.xyz - g_Eye;
-	float3 ViewVS = mul(Output.ViewWS, (float3x3)g_View); // ! dont normalize here
-	Output.fogFactor = GetFogFactor(length(ViewVS));
+    Output.EyeVector = PosWS.xyz - g_Eye;
+	Output.fogFactor = GetFogFactor(length(Output.EyeVector));
     return Output;
 }
 
@@ -73,7 +72,7 @@ float4 TransparentPS(TRANSPARENT_VS_OUTPUT In)
     float3 Normal = mul(nt, m);
 
     // 反射
-    float3 i = normalize(In.ViewWS);
+    float3 i = normalize(In.EyeVector);
     float3 refl = reflect(i, Normal);
     float3 reflcolor = texCUBE(ReflectTextureSampler, float3(refl.x, refl.y, -refl.z)).xyz; // 右手系修正
 
