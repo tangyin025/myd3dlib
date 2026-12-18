@@ -3333,6 +3333,7 @@ void LuaContext::Init(void)
 				value("ComponentTypeMesh", Component::ComponentTypeMesh),
 				value("ComponentTypeCloth", Component::ComponentTypeCloth),
 				value("ComponentTypeStaticEmitter", Component::ComponentTypeStaticEmitter),
+				value("ComponentTypeCircularEmitter", Component::ComponentTypeCircularEmitter),
 				value("ComponentTypeSphericalEmitter", Component::ComponentTypeSphericalEmitter),
 				value("ComponentTypeTerrain", Component::ComponentTypeTerrain),
 				value("ComponentTypeAnimator", Component::ComponentTypeAnimator),

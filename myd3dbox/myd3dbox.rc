@@ -85,29 +85,22 @@ IDR_POPUP_VIEW MENU
 BEGIN
     POPUP "View"
     BEGIN
-        POPUP "Show"
-        BEGIN
-            MENUITEM "Grid",                        ID_SHOW_GRID
-            MENUITEM "CmpHandle",                   ID_SHOW_CMPHANDLE
-            MENUITEM "Collision",                   ID_SHOW_COLLISION
-            MENUITEM "Navigation",                  ID_SHOW_NAVIGATION
-        END
-        POPUP "Render Mode"
-        BEGIN
-            MENUITEM "WireFrame",                   ID_RENDERMODE_WIREFRAME
-            MENUITEM "Bloom",                       ID_RENDERMODE_BLOOM
-            MENUITEM "FXAA",                        ID_RENDERMODE_FXAA
-            MENUITEM "SSAO",                        ID_RENDERMODE_SSAO
-        END
-        POPUP "Render Target"
-        BEGIN
-            MENUITEM "Normal",                      ID_RENDERTARGET_NORMAL
-            MENUITEM "Specular",                    ID_RENDERTARGET_SPECULAR
-            MENUITEM "Position",                    ID_RENDERTARGET_POSITION
-            MENUITEM "Light",                       ID_RENDERTARGET_LIGHT
-            MENUITEM "Opaque",                      ID_RENDERTARGET_OPAQUE
-            MENUITEM "DownFilter",                  ID_RENDERTARGET_DOWNFILTER
-        END
+        MENUITEM "Grid",                        ID_SHOW_GRID
+        MENUITEM "CmpHandle",                   ID_SHOW_CMPHANDLE
+        MENUITEM "Collision",                   ID_SHOW_COLLISION
+        MENUITEM "Navigation",                  ID_SHOW_NAVIGATION
+        MENUITEM SEPARATOR
+        MENUITEM "WireFrame",                   ID_RENDERMODE_WIREFRAME
+        MENUITEM "Bloom",                       ID_RENDERMODE_BLOOM
+        MENUITEM "FXAA",                        ID_RENDERMODE_FXAA
+        MENUITEM "SSAO",                        ID_RENDERMODE_SSAO
+        MENUITEM SEPARATOR
+        MENUITEM "Normal",                      ID_RENDERTARGET_NORMAL
+        MENUITEM "Specular",                    ID_RENDERTARGET_SPECULAR
+        MENUITEM "Position",                    ID_RENDERTARGET_POSITION
+        MENUITEM "Light",                       ID_RENDERTARGET_LIGHT
+        MENUITEM "Opaque",                      ID_RENDERTARGET_OPAQUE
+        MENUITEM "DownFilter",                  ID_RENDERTARGET_DOWNFILTER
     END
 END
 
