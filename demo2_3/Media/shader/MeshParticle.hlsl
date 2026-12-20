@@ -1,7 +1,5 @@
 #include <CommonHeader.hlsl>
 
-float3 g_Scale; // only use .x, unsupport non affine transform
-
 #ifdef TILED
 int2 g_Tiles;
 #endif
@@ -79,7 +77,7 @@ float4 TransformPosWS(VS_INPUT In)
 #if EMITTER_SPACE_TYPE == 0 // SpaceTypeWorld
 	float4 Pos = In.PosInst + float4(Offset, 0);
 #elif EMITTER_SPACE_TYPE == 1 // SpaceTypeLocal
-	float4 Pos = mul(In.PosInst, g_World) + float4(Offset * g_Scale.x, 0);
+	float4 Pos = mul(In.PosInst, g_World) + float4(Offset, 0);
 #endif
 	return Pos;
 }
@@ -168,9 +166,13 @@ float3 TransformTangent(VS_INPUT In)
     return Tangent;
 }
 
-float4 TransformLightWS(VS_INPUT In)
+float4 TransformInstPosWS(VS_INPUT In)
 {
-	return float4(mul(In.PosInst, g_World).xyz, In.SizeAngleTime.x * 0.5);
+#if EMITTER_SPACE_TYPE == 0 // SpaceTypeWorld
+	return In.PosInst;
+#elif EMITTER_SPACE_TYPE == 1 // SpaceTypeLocal
+	return mul(In.PosInst, g_World);
+#endif
 }
 
 float4 TransformColor(VS_INPUT In)

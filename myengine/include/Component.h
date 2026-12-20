@@ -592,8 +592,6 @@ public:
 
 	D3DXHANDLE handle_World;
 
-	D3DXHANDLE handle_Scale;
-
 	D3DXHANDLE handle_Tiles;
 
 	enum PrimitiveType
@@ -619,7 +617,6 @@ protected:
 		, m_EmitterSpaceType(SpaceTypeWorld)
 		, m_Tiles(1, 1)
 		, handle_World(NULL)
-		, handle_Scale(NULL)
 		, handle_Tiles(NULL)
 		, m_ParticlePrimitiveType(PrimitiveTypeQuad)
 		, m_MeshSubMeshId(0)
@@ -633,7 +630,6 @@ public:
 		, m_EmitterSpaceType(_SpaceType)
 		, m_Tiles(1, 1)
 		, handle_World(NULL)
-		, handle_Scale(NULL)
 		, handle_Tiles(NULL)
 		, m_ParticlePrimitiveType(PrimitiveTypeQuad)
 		, m_MeshSubMeshId(0)
