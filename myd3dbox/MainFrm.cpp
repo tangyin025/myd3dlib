@@ -1275,6 +1275,24 @@ void CMainFrame::InitFileContext()
 				luabind::def("IntersectSegments2D", &my::IntersectionTests::IntersectSegments2D, luabind::pure_out_value(boost::placeholders::_5))
 			]
 
+		, luabind::class_<StaticEmitterStream>("StaticEmitterStream")
+			.def(luabind::constructor<StaticEmitter*>())
+			.def("Flush", &StaticEmitterStream::Flush)
+			.def("Spawn", &StaticEmitterStream::Spawn)
+
+		, luabind::class_<TerrainStream>("TerrainStream")
+			.def(luabind::constructor<Terrain *>())
+			.def("Flush", &TerrainStream::Flush)
+			.def("GetPos", &TerrainStream::GetPos)
+			.def("SetPos", (void(TerrainStream::*)(int, int, const my::Vector3&))&TerrainStream::SetPos)
+			.def("SetPos", (void(TerrainStream::*)(int, int, float))&TerrainStream::SetPos)
+			.def("GetColor", &TerrainStream::GetColor)
+			.def("SetColor", (void(TerrainStream::*)(int, int, D3DCOLOR))&TerrainStream::SetColor)
+			.def("GetNormal", &TerrainStream::GetNormal)
+			.def("SetNormal", (void(TerrainStream::*)(int, int, const my::Vector3&))&TerrainStream::SetNormal)
+			//.def("RayTest", &TerrainStream::RayTest)
+			.def("RayTest2D", &TerrainStream::RayTest2D)
+
 		, luabind::class_<PhysxSpatialIndex>("PhysxSpatialIndex")
 			.def(luabind::constructor<>())
 			.def("AddTriangle", &PhysxSpatialIndex::AddTriangle)
@@ -1810,7 +1828,7 @@ void CMainFrame::OnFileNew()
 	theApp.m_SkyLightColor = my::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 	theApp.m_AmbientColor = my::Vector4(0.3f, 0.3f, 0.3f, 0.3f);
 	theApp.m_FogColor = my::Vector4(0.518f, 0.553f, 0.608f, 0.01f);
-	theApp.m_CascadeLayerBias = my::Vector4(0.001f, 0.001f, 0.001f, 0.001f);
+	theApp.m_CascadeLayerBias = my::Vector4(0.001f, 0.002f, 0.001f, 0.001f);
 	OnSelChanged();
 	CChildView * pView = DYNAMIC_DOWNCAST(CChildView, GetActiveView());
 	ASSERT_VALID(pView);

@@ -132,12 +132,12 @@ float4 OpaquePS( OPAQUE_VS_OUTPUT In ) : COLOR0
     float3 H = normalize(SkyLightDirVS + normalize(In.ViewVS));
     float3 Specular = tex2D(SpecularTextureSampler, In.Tex0).xyz;
 	float shininess = exp2(Specular.r * 10.0f) + 1.0f;
-	float SkySpecular = pow(max(dot(NormalVS, H), 0.0f), shininess) * (shininess + 8.0) / (8.0 * PI) * g_SkyLightColor.w * Specular.g * smoothstep(0.0f, 0.1f, NdotL);
+	float SkySpecular = pow(max(dot(NormalVS, H), 0.0f), shininess) * (shininess + 8.0) / (8.0 * PI) * Specular.g * smoothstep(0.0f, 0.1f, NdotL);
 	float3 Diffuse = tex2D(DiffuseTextureSampler, In.Tex0).xyz * In.Color.xyz;
 	float4 ScreenLight = tex2D(LightRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim);
     float3 fres = Fresnel(NormalVS, normalize(In.ViewVS), 5.0f) * g_AmbientColor.w * g_AmbientColor.xyz;
 	float3 Final = (Diffuse * NdotL + SkySpecular) * g_SkyLightColor.xyz * SkyLightAmount + Diffuse * ScreenLight.xyz + ScreenLight.w + fres;
-    return float4(lerp(pow(Final, 1.0f / 2.2f), g_FogColor.xyz, In.fogFactor), 1);
+    return float4(lerp(pow(Final * g_SkyLightColor.w, 1.0f / 2.2f), g_FogColor.xyz, In.fogFactor), 1);
 }
 
 technique RenderScene
