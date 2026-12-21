@@ -132,9 +132,11 @@ public:
 
 	D3DXHANDLE handle_ShadowMapSize;
 
+	D3DXHANDLE handle_ShadowLayer;
+
 	D3DXHANDLE handle_ShadowBias;
 
-	D3DXHANDLE handle_ShadowLayer;
+	D3DXHANDLE handle_ShadowNormalBias;
 
 	D3DXHANDLE handle_World;
 

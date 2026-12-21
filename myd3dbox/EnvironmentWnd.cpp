@@ -90,20 +90,20 @@ void CEnvironmentWnd::InitPropList()
 
 	CMFCPropertyGridProperty * pLookAt = new CSimpleProp(_T("LookAt"), CameraPropertyLookAt, TRUE);
 	pCamera->AddSubItem(pLookAt);
-	CMFCPropertyGridProperty * pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, Vector3PropertyX);
+	CMFCPropertyGridProperty * pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, VectorPropertyX);
 	pLookAt->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, Vector3PropertyY);
+	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, VectorPropertyY);
 	pLookAt->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, Vector3PropertyZ);
+	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, VectorPropertyZ);
 	pLookAt->AddSubItem(pProp);
 
 	CMFCPropertyGridProperty * pEuler = new CSimpleProp(_T("Euler"), CameraPropertyEuler, TRUE);
 	pCamera->AddSubItem(pEuler);
-	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, Vector3PropertyX);
+	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, VectorPropertyX);
 	pEuler->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, Vector3PropertyY);
+	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, VectorPropertyY);
 	pEuler->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, Vector3PropertyZ);
+	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, VectorPropertyZ);
 	pEuler->AddSubItem(pProp);
 
 	CMFCPropertyGridProperty* pDistance = new CSimpleProp(_T("Distance"), (_variant_t)0.0f, NULL, CameraPropertyDistance);
@@ -122,11 +122,11 @@ void CEnvironmentWnd::InitPropList()
 	m_wndPropList.AddProperty(pSkyLight, FALSE, FALSE);
 	CMFCPropertyGridProperty * pSkyLightDir = new CSimpleProp(_T("Euler"), SkyLightPropertyEuler, TRUE);
 	pSkyLight->AddSubItem(pSkyLightDir);
-	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, Vector3PropertyX);
+	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, VectorPropertyX);
 	pSkyLightDir->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, Vector3PropertyY);
+	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, VectorPropertyY);
 	pSkyLightDir->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, Vector3PropertyZ);
+	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, VectorPropertyZ);
 	pSkyLightDir->AddSubItem(pProp);
 
 	CColorProp * pSkyLightColor = new CColorProp(_T("SkyLightDiffuse"), color, NULL, NULL, SkyLightPropertyDiffuse);
@@ -152,11 +152,11 @@ void CEnvironmentWnd::InitPropList()
 
 	CMFCPropertyGridProperty* pSkyLightShadowBias = new CSimpleProp(_T("ShadowBias"), SkyLightPropertyShadowBias, TRUE);
 	pSkyLight->AddSubItem(pSkyLightShadowBias);
-	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, Vector3PropertyX);
+	pProp = new CSimpleProp(_T("x"), (_variant_t)0.0f, NULL, VectorPropertyX);
 	pSkyLightShadowBias->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, Vector3PropertyY);
+	pProp = new CSimpleProp(_T("y"), (_variant_t)0.0f, NULL, VectorPropertyY);
 	pSkyLightShadowBias->AddSubItem(pProp);
-	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, Vector3PropertyZ);
+	pProp = new CSimpleProp(_T("z"), (_variant_t)0.0f, NULL, VectorPropertyZ);
 	pSkyLightShadowBias->AddSubItem(pProp);
 
 	CMFCPropertyGridProperty * pDepthOfField = new CSimpleProp(_T("DepthOfField"), PropertyDepthOfField, FALSE);
@@ -212,13 +212,13 @@ void CEnvironmentWnd::OnCameraPropChanged(my::EventArg * arg)
 	pCamera->GetSubItem(CameraPropertyFov)->SetValue((_variant_t)D3DXToDegree(model_view_camera->m_Fov));
 	pCamera->GetSubItem(CameraPropertyAov)->SetValue((_variant_t)D3DXToDegree(atanf(tanf(model_view_camera->m_Fov) * model_view_camera->m_Aspect)));
 
-	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyX)->SetValue((_variant_t)model_view_camera->m_LookAt.x);
-	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyY)->SetValue((_variant_t)model_view_camera->m_LookAt.y);
-	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyZ)->SetValue((_variant_t)model_view_camera->m_LookAt.z);
+	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyX)->SetValue((_variant_t)model_view_camera->m_LookAt.x);
+	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyY)->SetValue((_variant_t)model_view_camera->m_LookAt.y);
+	pCamera->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyZ)->SetValue((_variant_t)model_view_camera->m_LookAt.z);
 
-	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyX)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.x));
-	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyY)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.y));
-	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyZ)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.z));
+	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyX)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.x));
+	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyY)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.y));
+	pCamera->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyZ)->SetValue((_variant_t)D3DXToDegree(camera_prop_arg->pView->m_Camera->m_Euler.z));
 
 	pCamera->GetSubItem(CameraPropertyDistance)->SetValue((_variant_t)model_view_camera->m_Distance);
 	pCamera->GetSubItem(CameraPropertyNearZ)->SetValue((_variant_t)camera_prop_arg->pView->m_Camera->m_Nz);
@@ -228,9 +228,9 @@ void CEnvironmentWnd::OnCameraPropChanged(my::EventArg * arg)
 	(DYNAMIC_DOWNCAST(CColorProp, pCamera->GetSubItem(CameraPropertyBkColor)))->SetColor((_variant_t)color);
 
 	CMFCPropertyGridProperty * pSkyLight = m_wndPropList.GetProperty(PropertySkyLight);
-	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyX)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.x));
-	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyY)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.y));
-	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyZ)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.z));
+	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyX)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.x));
+	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyY)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.y));
+	pSkyLight->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyZ)->SetValue((_variant_t)D3DXToDegree(theApp.m_SkyLightCam->m_Euler.z));
 
 	color = RGB(theApp.m_SkyLightColor.x * 255, theApp.m_SkyLightColor.y * 255, theApp.m_SkyLightColor.z * 255);
 	(DYNAMIC_DOWNCAST(CColorProp, pSkyLight->GetSubItem(SkyLightPropertyDiffuse)))->SetColor((_variant_t)color);
@@ -247,9 +247,9 @@ void CEnvironmentWnd::OnCameraPropChanged(my::EventArg * arg)
 
 	pSkyLight->GetSubItem(SkyLightPropertyFogDensity)->SetValue((_variant_t)theApp.m_FogColor.w);
 
-	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyX)->SetValue((_variant_t)theApp.m_CascadeLayerBias.x);
-	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyY)->SetValue((_variant_t)theApp.m_CascadeLayerBias.y);
-	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyZ)->SetValue((_variant_t)theApp.m_CascadeLayerBias.z);
+	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyX)->SetValue((_variant_t)theApp.m_CascadeLayerBias.x);
+	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyY)->SetValue((_variant_t)theApp.m_CascadeLayerBias.y);
+	pSkyLight->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyZ)->SetValue((_variant_t)theApp.m_CascadeLayerBias.z);
 
 	CMFCPropertyGridProperty * pDepthOfField = m_wndPropList.GetProperty(PropertyDepthOfField);
 	pDepthOfField->GetSubItem(DepthOfFieldParam0)->SetValue((_variant_t)theApp.m_DofParams.x);
@@ -359,13 +359,13 @@ LRESULT CEnvironmentWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 		model_view_camera->m_Fov = D3DXToRadian(
 			pTopProp->GetSubItem(CameraPropertyFov)->GetValue().fltVal);
 		model_view_camera->m_LookAt = my::Vector3(
-			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyX)->GetValue().fltVal,
-			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyY)->GetValue().fltVal,
-			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(Vector3PropertyZ)->GetValue().fltVal);
+			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyX)->GetValue().fltVal,
+			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyY)->GetValue().fltVal,
+			pTopProp->GetSubItem(CameraPropertyLookAt)->GetSubItem(VectorPropertyZ)->GetValue().fltVal);
 		pView->m_Camera->m_Euler = my::Vector3(
-			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyX)->GetValue().fltVal),
-			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyY)->GetValue().fltVal),
-			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(Vector3PropertyZ)->GetValue().fltVal));
+			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyX)->GetValue().fltVal),
+			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyY)->GetValue().fltVal),
+			D3DXToRadian(pTopProp->GetSubItem(CameraPropertyEuler)->GetSubItem(VectorPropertyZ)->GetValue().fltVal));
 		model_view_camera->m_Distance = pTopProp->GetSubItem(CameraPropertyDistance)->GetValue().fltVal;
 		pView->m_Camera->m_Nz = pTopProp->GetSubItem(CameraPropertyNearZ)->GetValue().fltVal;
 		pView->m_Camera->m_Fz = pTopProp->GetSubItem(CameraPropertyFarZ)->GetValue().fltVal;
@@ -377,9 +377,9 @@ LRESULT CEnvironmentWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 	case PropertySkyLight:
 	{
 		theApp.m_SkyLightCam->m_Euler = my::Vector3(
-			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyX)->GetValue().fltVal),
-			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyY)->GetValue().fltVal),
-			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(Vector3PropertyZ)->GetValue().fltVal));
+			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyX)->GetValue().fltVal),
+			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyY)->GetValue().fltVal),
+			D3DXToRadian(pTopProp->GetSubItem(SkyLightPropertyEuler)->GetSubItem(VectorPropertyZ)->GetValue().fltVal));
 
 		COLORREF color = (DYNAMIC_DOWNCAST(CColorProp, pTopProp->GetSubItem(SkyLightPropertyDiffuse)))->GetColor();
 		theApp.m_SkyLightColor.xyz = my::Vector3(GetRValue(color) / 255.0f, GetGValue(color) / 255.0f, GetBValue(color) / 255.0f);
@@ -397,9 +397,9 @@ LRESULT CEnvironmentWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 		theApp.m_FogColor.w = pTopProp->GetSubItem(SkyLightPropertyFogDensity)->GetValue().fltVal;
 
 		theApp.m_CascadeLayerBias = my::Vector4(
-			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyX)->GetValue().fltVal,
-			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyY)->GetValue().fltVal,
-			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(Vector3PropertyZ)->GetValue().fltVal, theApp.m_CascadeLayerBias.w);
+			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyX)->GetValue().fltVal,
+			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyY)->GetValue().fltVal,
+			pTopProp->GetSubItem(SkyLightPropertyShadowBias)->GetSubItem(VectorPropertyZ)->GetValue().fltVal, theApp.m_CascadeLayerBias.w);
 	}
 	break;
 	case PropertyDepthOfField:

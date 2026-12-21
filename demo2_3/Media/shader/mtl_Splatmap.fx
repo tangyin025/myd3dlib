@@ -227,6 +227,7 @@ void NormalPS( 	NORMAL_VS_OUTPUT In,
 struct OPAQUE_VS_OUTPUT
 {
 	float4 Pos				: SV_Position;
+    float3 Normal           : NORMAL0;
 	float2 Tex0				: TEXCOORD0;
 	float4 Color			: COLOR0;
 	float3 ViewVS			: TEXCOORD4;
@@ -240,6 +241,7 @@ OPAQUE_VS_OUTPUT OpaqueVS( VS_INPUT In )
     OPAQUE_VS_OUTPUT Output;
 	Output.PosWS = TransformPosWS(In);
 	Output.Pos = mul(Output.PosWS, g_ViewProj);
+    Output.Normal = TransformNormal(In);
 	Output.InvScreenDepth = Output.Pos.w / Output.Pos.z;
 	Output.Tex0 = TransformUV(In) * g_TextureScale;
     Output.Color = TransformColor(In);
@@ -252,7 +254,7 @@ float4 OpaquePS( OPAQUE_VS_OUTPUT In ) : COLOR0
 {
     float3 SkyLightDirVS = mul(g_SkyLightDir, (float3x3)g_View);
     float3 NormalVS = tex2D(NormalRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;
-    float SkyLightAmount = GetLigthAmount(In.PosWS, In.InvScreenDepth);
+    float SkyLightAmount = GetLigthAmount(In.PosWS, normalize(In.Normal), In.InvScreenDepth);
 	float NdotL = max(dot(NormalVS, SkyLightDirVS), 0.0f);
     float3 H = normalize(SkyLightDirVS + normalize(In.ViewVS));
     float3 Specular = tex2D(SpecularRTSampler, (In.Pos.xy + 0.5f) / g_ScreenDim).xyz;

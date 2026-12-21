@@ -1805,11 +1805,12 @@ void CMainFrame::OnFileNew()
 	InitFileContext();
 	m_wndOutliner.OnInitItemList();
 	InitialUpdateFrame(NULL, TRUE);
+	theApp.m_BkColor = D3DCOLOR_ARGB(0, 66, 75, 121);
 	theApp.m_SkyLightCam->m_Euler = my::Vector3(D3DXToRadian(-45), 0, 0);
 	theApp.m_SkyLightColor = my::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 	theApp.m_AmbientColor = my::Vector4(0.3f, 0.3f, 0.3f, 0.3f);
 	theApp.m_FogColor = my::Vector4(0.518f, 0.553f, 0.608f, 0.01f);
-	theApp.m_BkColor = D3DCOLOR_ARGB(0, 66, 75, 121);
+	theApp.m_CascadeLayerBias = my::Vector4(0.001f, 0.001f, 0.001f, 0.001f);
 	OnSelChanged();
 	CChildView * pView = DYNAMIC_DOWNCAST(CChildView, GetActiveView());
 	ASSERT_VALID(pView);

@@ -33,8 +33,9 @@
 shared float g_Time;
 shared float2 g_ScreenDim;
 shared float g_ShadowMapSize;
-shared float4 g_ShadowBias;
 shared float4 g_ShadowLayer;
+shared float4 g_ShadowBias;
+shared float4 g_ShadowNormalBias;
 shared float4x4 g_World;
 shared float3 g_Eye;
 shared float4x4 g_View;
@@ -171,7 +172,7 @@ float Fresnel(float3 Normal, float3 View, float FresExp)
 	return pow(1.0 - abs(dot(Normal, View)), FresExp);
 }
 
-float GetLigthAmountLayer(float4 ShadowCoord, sampler TexSamp, float bias)
+float GetLigthAmountLayer(float4 ShadowCoord, sampler TexSamp)
 {
 	float2 ShadowTex = ShadowCoord.xy / ShadowCoord.w * 0.5 + 0.5;
 	ShadowTex.y = 1.0 - ShadowTex.y;
@@ -186,10 +187,10 @@ float GetLigthAmountLayer(float4 ShadowCoord, sampler TexSamp, float bias)
 	
 	//read in bilerp stamp, doing the shadow checks
 	float sourcevals[4];
-	sourcevals[0] = (tex2D( TexSamp, ShadowTex ).r - bias > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
-	sourcevals[1] = (tex2D( TexSamp, ShadowTex + float2(1.0/g_ShadowMapSize, 0) ).r - bias > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
-	sourcevals[2] = (tex2D( TexSamp, ShadowTex + float2(0, 1.0/g_ShadowMapSize) ).r - bias > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
-	sourcevals[3] = (tex2D( TexSamp, ShadowTex + float2(1.0/g_ShadowMapSize, 1.0/g_ShadowMapSize) ).r - bias > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
+	sourcevals[0] = (tex2D( TexSamp, ShadowTex ).r > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
+	sourcevals[1] = (tex2D( TexSamp, ShadowTex + float2(1.0/g_ShadowMapSize, 0) ).r > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
+	sourcevals[2] = (tex2D( TexSamp, ShadowTex + float2(0, 1.0/g_ShadowMapSize) ).r > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
+	sourcevals[3] = (tex2D( TexSamp, ShadowTex + float2(1.0/g_ShadowMapSize, 1.0/g_ShadowMapSize) ).r > ShadowCoord.z / ShadowCoord.w)? 0.0f: 1.0f;  
 		
 	// lerp between the shadow values to calculate our light amount
 	float LightAmount = lerp( lerp( sourcevals[0], sourcevals[1], lerps.x ),
@@ -198,33 +199,41 @@ float GetLigthAmountLayer(float4 ShadowCoord, sampler TexSamp, float bias)
 	return LightAmount;
 }
 
-float GetLigthAmount(float4 PosWS, float InvScreenDepth)
+float3 GetBias(float3 Normal, float ShadowBias, float NormalBias)
+{
+	float3 ShadowOff = g_SkyLightDir * ShadowBias;
+	float3 NormalOff = Normal * NormalBias;
+	NormalOff -= g_SkyLightDir * dot(g_SkyLightDir, NormalOff);
+	return ShadowOff + NormalOff;
+}
+
+float GetLigthAmount(float4 PosWS, float3 Normal, float InvScreenDepth)
 {
 	//transform from RT space to texture space.
 	if (InvScreenDepth < 1 / g_ShadowLayer[0])
 	{
-		float4 ShadowCoord = mul(PosWS, g_SkyLightViewProj[0]);
-		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler0, g_ShadowBias[0]);
+		float4 ShadowCoord = mul(PosWS + float4(GetBias(Normal, g_ShadowBias[0], g_ShadowNormalBias[0]), 0), g_SkyLightViewProj[0]);
+		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler0);
 	}
 #if CASCADE_LAYER_NUM > 1
 	else if (InvScreenDepth < 1 / g_ShadowLayer[1])
 	{
-		float4 ShadowCoord = mul(PosWS, g_SkyLightViewProj[1]);
-		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler1, g_ShadowBias[1]);
+		float4 ShadowCoord = mul(PosWS + float4(GetBias(Normal, g_ShadowBias[1], g_ShadowNormalBias[1]), 0), g_SkyLightViewProj[1]);
+		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler1);
 	}
 #endif
 #if CASCADE_LAYER_NUM > 2
 	else if (InvScreenDepth < 1 / g_ShadowLayer[2])
 	{
-		float4 ShadowCoord = mul(PosWS, g_SkyLightViewProj[2]);
-		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler2, g_ShadowBias[2]);
+		float4 ShadowCoord = mul(PosWS + float4(GetBias(Normal, g_ShadowBias[2], g_ShadowNormalBias[2]), 0), g_SkyLightViewProj[2]);
+		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler2);
 	}
 #endif
 #if CASCADE_LAYER_NUM > 3
 	else if (InvScreenDepth < 1 / g_ShadowLayer[3])
 	{
-		float4 ShadowCoord = mul(PosWS, g_SkyLightViewProj[3]);
-		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler3, g_ShadowBias[3]);
+		float4 ShadowCoord = mul(PosWS + float4(GetBias(Normal, g_ShadowBias[3], g_ShadowNormalBias[3]), 0), g_SkyLightViewProj[3]);
+		return GetLigthAmountLayer(ShadowCoord, ShadowRTSampler3);
 	}
 #endif
 	return 1;

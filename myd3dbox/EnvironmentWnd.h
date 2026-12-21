@@ -80,11 +80,12 @@ class CEnvironmentWnd : public CDockablePane
 		SSAOPropertyScale,
 	};
 
-	enum Vector3Property
+	enum VectorProperty
 	{
-		Vector3PropertyX,
-		Vector3PropertyY,
-		Vector3PropertyZ,
+		VectorPropertyX,
+		VectorPropertyY,
+		VectorPropertyZ,
+		VectorPropertyW,
 	};
 
 	struct CameraPropEventArgs : public my::EventArg

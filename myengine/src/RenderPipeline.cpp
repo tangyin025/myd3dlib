@@ -38,8 +38,9 @@ RenderPipeline::RenderPipeline(void)
 	, handle_Time(NULL)
 	, handle_ScreenDim(NULL)
 	, handle_ShadowMapSize(NULL)
-	, handle_ShadowBias(NULL)
 	, handle_ShadowLayer(NULL)
+	, handle_ShadowBias(NULL)
+	, handle_ShadowNormalBias(NULL)
 	, handle_World(NULL)
 	, handle_Eye(NULL)
 	, handle_View(NULL)
@@ -283,8 +284,9 @@ HRESULT RenderPipeline::OnCreateDevice(
 	BOOST_VERIFY(handle_Time = m_SimpleSample->GetParameterByName(NULL, "g_Time"));
 	BOOST_VERIFY(handle_ScreenDim = m_SimpleSample->GetParameterByName(NULL, "g_ScreenDim"));
 	BOOST_VERIFY(handle_ShadowMapSize = m_SimpleSample->GetParameterByName(NULL, "g_ShadowMapSize"));
-	BOOST_VERIFY(handle_ShadowBias = m_SimpleSample->GetParameterByName(NULL, "g_ShadowBias"));
 	BOOST_VERIFY(handle_ShadowLayer = m_SimpleSample->GetParameterByName(NULL, "g_ShadowLayer"));
+	BOOST_VERIFY(handle_ShadowBias = m_SimpleSample->GetParameterByName(NULL, "g_ShadowBias"));
+	BOOST_VERIFY(handle_ShadowNormalBias = m_SimpleSample->GetParameterByName(NULL, "g_ShadowNormalBias"));
 	BOOST_VERIFY(handle_World = m_SimpleSample->GetParameterByName(NULL, "g_World"));
 	BOOST_VERIFY(handle_Eye = m_SimpleSample->GetParameterByName(NULL, "g_Eye"));
 	BOOST_VERIFY(handle_View = m_SimpleSample->GetParameterByName(NULL, "g_View"));
@@ -494,13 +496,16 @@ void RenderPipeline::OnRender(
 	m_SimpleSample->SetFloat(handle_Time, my::D3DContext::getSingleton().m_fTotalTime);
 	m_SimpleSample->SetVector(handle_ScreenDim, Vector2((float)ScreenSurfDesc->Width, (float)ScreenSurfDesc->Height));
 	m_SimpleSample->SetFloat(handle_ShadowMapSize, (float)SHADOW_MAP_SIZE);
-	m_SimpleSample->SetVector(handle_ShadowBias, m_CascadeLayerBias);
+	Vector4 ShadowBias, ShadowNormalBias;
 	Matrix4 SkyLightViewProj[_countof(m_ShadowRT)];
 	for (int i = 0; i < _countof(m_ShadowRT); i++)
 	{
 		const Vector3 ltf = Vector3(-1.0f, 1.0f, m_CascadeLayer[i]).transformCoord(pRC->m_Camera->m_InverseViewProj);
 		Vector3 eye = Vector3(0.0f, 0.0f, m_CascadeLayerCent[i]).transformCoord(pRC->m_Camera->m_InverseViewProj);
 		const float radius = ltf.distance(eye);
+		ShadowBias[i] = radius * m_CascadeLayerBias.x;
+		ShadowNormalBias[i] = radius * m_CascadeLayerBias.y;
+
 		const Matrix4 Proj = Matrix4::OrthoOffCenterRH(-radius, radius, -radius, radius, Min(-radius, m_SkyLightCam->m_Nz), radius);
 		const Matrix4 ViewProj = Rotation.inverse() * Proj;
 		Vector4 ProjEye = eye.transform(ViewProj);
@@ -534,6 +539,8 @@ void RenderPipeline::OnRender(
 	CComPtr<IDirect3DSurface9> NormalSurf = pRC->m_NormalRT->GetSurfaceLevel(0);
 	CComPtr<IDirect3DSurface9> SpecularSurf = pRC->m_SpecularRT->GetSurfaceLevel(0);
 	CComPtr<IDirect3DSurface9> PositionSurf = pRC->m_PositionRT->GetSurfaceLevel(0);
+	m_SimpleSample->SetVector(handle_ShadowBias, ShadowBias);
+	m_SimpleSample->SetVector(handle_ShadowNormalBias, ShadowNormalBias);
 	m_SimpleSample->SetVector(handle_Eye, pRC->m_Camera->m_Eye);
 	m_SimpleSample->SetMatrix(handle_View, pRC->m_Camera->m_View);
 	m_SimpleSample->SetMatrix(handle_ViewProj, pRC->m_Camera->m_ViewProj);
