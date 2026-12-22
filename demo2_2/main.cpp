@@ -178,7 +178,7 @@ public:
 			return hr;
 		}
 
-		ResourceMgr::RegisterFileDir("../demo2_3/Media");
+		ResourceMgr::RegisterFileDir(_T("../demo2_3/Media"));
 
 		if (FAILED(hr = ResourceMgr::OnCreateDevice(pd3dDevice, pBackBufferSurfaceDesc)))
 		{

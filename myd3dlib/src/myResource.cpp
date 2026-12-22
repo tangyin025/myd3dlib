@@ -150,15 +150,27 @@ size_t FileIStream::GetSize(void)
 	return _filelength(m_fp);
 }
 
-ZipIStreamDir::ZipIStreamDir(const std::string & dir)
+ZipIStreamDir::ZipIStreamDir(LPCTSTR dir)
 	: StreamDir(dir)
 {
-	int error;
-	m_archive = zip_open(dir.c_str(), ZIP_RDONLY, &error);
-	if (!m_archive)
-	{
-		THROW_CUSEXCEPTION(str_printf("cannot open zip archive: %s", m_dir.c_str()));
+	zip_t* za;
+	zip_source_t* src;
+	struct zip_error error;
+
+	zip_error_init(&error);
+	if ((src = zip_source_win32w_create(dir, 0, -1, &error)) == NULL) {
+		zip_error_fini(&error);
+		THROW_CUSEXCEPTION(str_printf("cannot open zip archive: %S", m_dir.c_str()));
 	}
+
+	if ((za = zip_open_from_source(src, ZIP_RDONLY, &error)) == NULL) {
+		zip_source_free(src);
+		zip_error_fini(&error);
+		THROW_CUSEXCEPTION(str_printf("cannot open zip archive: %S", m_dir.c_str()));
+	}
+
+	zip_error_fini(&error);
+	m_archive = za;
 }
 
 ZipIStreamDir::~ZipIStreamDir(void)
@@ -213,8 +225,8 @@ IStreamPtr ZipIStreamDir::OpenIStream(const char * path)
 
 bool FileIStreamDir::CheckPath(const char * path)
 {
-	std::string dummy_path = m_dir + "\\" + path;
-	return PathFileExistsA(dummy_path.c_str());
+	std::basic_string<TCHAR> dummy_path = m_dir + _T("\\") + ms2ts(path);
+	return PathFileExists(dummy_path.c_str());
 }
 
 std::basic_string<TCHAR> FileIStreamDir::GetFullPath(const char * path)
@@ -225,7 +237,7 @@ std::basic_string<TCHAR> FileIStreamDir::GetFullPath(const char * path)
 	do
 	{
 		fullPath.resize(dwLen);
-		dwLen = SearchPath(ms2ts(m_dir.c_str()).c_str(), ms2ts(path).c_str(), NULL, fullPath.size(), &fullPath[0], &lpFilePath);
+		dwLen = SearchPath(m_dir.c_str(), ms2ts(path).c_str(), NULL, fullPath.size(), &fullPath[0], &lpFilePath);
 	}
 	while(dwLen > fullPath.size());
 
@@ -237,7 +249,7 @@ std::string FileIStreamDir::GetRelativePath(const TCHAR * path)
 {
 	TCHAR currentDir[MAX_PATH];
 	::GetCurrentDirectory(_countof(currentDir), currentDir);
-	::PathAppend(currentDir, ms2ts(m_dir.c_str()).c_str());
+	::PathAppend(currentDir, m_dir.c_str());
 	TCHAR relativePath[MAX_PATH];
 	if (::PathRelativePathTo(relativePath, currentDir, FILE_ATTRIBUTE_DIRECTORY, path, 0))
 	{
@@ -263,15 +275,15 @@ IStreamPtr FileIStreamDir::OpenIStream(const char * path)
 	return FileIStream::Open(fullPath.c_str());
 }
 
-void StreamDirMgr::RegisterZipDir(const std::string & zip_path)
+void StreamDirMgr::RegisterZipDir(LPCTSTR zip_path)
 {
-	if (PathFileExistsA(zip_path.c_str()))
+	if (PathFileExists(zip_path))
 	{
 		m_DirList.push_back(ResourceDirPtr(new ZipIStreamDir(zip_path)));
 	}
 }
 
-void StreamDirMgr::RegisterFileDir(const std::string & dir)
+void StreamDirMgr::RegisterFileDir(LPCTSTR dir)
 {
 	m_DirList.push_back(ResourceDirPtr(new FileIStreamDir(dir)));
 }
@@ -329,7 +341,7 @@ std::basic_string<TCHAR> StreamDirMgr::GetFullPath(const char * path)
 		FileIStreamDir* dir = dynamic_cast<FileIStreamDir*>(dir_iter->get());
 		if (dir)
 		{
-			::PathAppend(currentDir, ms2ts(dir->m_dir.c_str()).c_str());
+			::PathAppend(currentDir, dir->m_dir.c_str());
 			break;
 		}
 	}
@@ -385,7 +397,7 @@ std::string StreamDirMgr::GetRelativePath(const TCHAR * path)
 		FileIStreamDir* dir = dynamic_cast<FileIStreamDir*>(dir_iter->get());
 		if (dir)
 		{
-			::PathAppend(currentDir, ms2ts(dir->m_dir.c_str()).c_str());
+			::PathAppend(currentDir, dir->m_dir.c_str());
 			break;
 		}
 	}

@@ -3447,7 +3447,7 @@ void CMainFrame::OnUpdateFrameTitle(BOOL bAddToTitle)
 		{
 			CString strTitle;
 			strTitle.LoadString(AFX_IDS_UNTITLED);
-			UpdateFrameTitleForDocument(strTitle, ms2ts(theApp.m_DirList.front()->m_dir.c_str()).c_str());
+			UpdateFrameTitleForDocument(strTitle, theApp.m_DirList.front()->m_dir.c_str());
 		}
 		else
 		{
@@ -3457,7 +3457,7 @@ void CMainFrame::OnUpdateFrameTitle(BOOL bAddToTitle)
 				std::string ret = (*dir_iter)->GetRelativePath(m_strPathName);
 				if (!ret.empty())
 				{
-					UpdateFrameTitleForDocument(ms2ts(ret.c_str()).c_str(), ms2ts((*dir_iter)->m_dir.c_str()).c_str());
+					UpdateFrameTitleForDocument(ms2ts(ret.c_str()).c_str(), (*dir_iter)->m_dir.c_str());
 				}
 			}
 		}

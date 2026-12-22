@@ -68,10 +68,10 @@ namespace my
 	class StreamDir
 	{
 	public:
-		const std::string m_dir;
+		const std::basic_string<TCHAR> m_dir;
 
 	public:
-		StreamDir(const std::string & dir)
+		StreamDir(LPCTSTR dir)
 			: m_dir(dir)
 		{
 		}
@@ -97,7 +97,7 @@ namespace my
 		CriticalSection m_DirSec;
 
 	public:
-		ZipIStreamDir(const std::string & dir);
+		ZipIStreamDir(LPCTSTR dir);
 
 		~ZipIStreamDir(void);
 
@@ -113,7 +113,7 @@ namespace my
 	class FileIStreamDir : public StreamDir
 	{
 	public:
-		FileIStreamDir(const std::string & dir)
+		FileIStreamDir(LPCTSTR dir)
 			: StreamDir(dir)
 		{
 		}
@@ -145,9 +145,9 @@ namespace my
 		{
 		}
 
-		void RegisterZipDir(const std::string & zip_path);
+		void RegisterZipDir(LPCTSTR zip_path);
 
-		void RegisterFileDir(const std::string & dir);
+		void RegisterFileDir(LPCTSTR dir);
 
 		bool CheckPath(const char * path);
 

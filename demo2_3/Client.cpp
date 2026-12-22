@@ -407,10 +407,10 @@ Client::Client(int _DEFAULT_UI_RES_Y)
 	m_InitCfg.assign(PathFindFileNameA(buff), PathFindExtensionA(buff));
 
 	boost::program_options::options_description desc("Options");
-	std::vector<std::string> path_list;
+	std::vector<std::basic_string<TCHAR> > path_list;
 	bool verticalsync;
 	desc.add_options()
-		("path", boost::program_options::value(&path_list), "Paths")
+		("path", boost::program_options::wvalue(&path_list), "Paths")
 		("shaderinclude", boost::program_options::value(&m_SystemIncludes)->default_value(boost::assign::list_of("shader"), ""), "Shader Include")
 		("nonddsmiplevels", boost::program_options::value(&m_NonDDSMipLevels)->default_value(1), "Non DDS Mip Levels")
 		("loadshadercache", boost::program_options::value(&m_LoadShaderCache)->default_value(true), "Load Shader Cache")
@@ -445,16 +445,16 @@ Client::Client(int _DEFAULT_UI_RES_Y)
 	boost::program_options::store(boost::program_options::parse_command_line(__argc, __targv, desc), vm);
 	boost::program_options::notify(vm);
 
-	std::vector<std::string>::const_iterator path_iter = path_list.begin();
+	std::vector<std::basic_string<TCHAR> >::const_iterator path_iter = path_list.begin();
 	for (; path_iter != path_list.end(); path_iter++)
 	{
-		if (FILE_ATTRIBUTE_DIRECTORY & GetFileAttributesA(path_iter->c_str()))
+		if (FILE_ATTRIBUTE_DIRECTORY & GetFileAttributes(path_iter->c_str()))
 		{
-			ResourceMgr::RegisterFileDir(*path_iter);
+			ResourceMgr::RegisterFileDir(path_iter->c_str());
 		}
 		else
 		{
-			ResourceMgr::RegisterZipDir(*path_iter);
+			ResourceMgr::RegisterZipDir(path_iter->c_str());
 		}
 	}
 
