@@ -2,6 +2,7 @@
 // License: MIT
 #include "stdafx.h"
 #include "Client.h"
+#include "resource.h"
 #include <fstream>
 #include <PrintCallStack.h>
 #include <luabind/luabind.hpp>
@@ -19,6 +20,8 @@ public:
 	Demo::Demo(void)
 		: Client(720)
 	{
+		ATL::CWndClassInfo & wci = my::Window::GetWndClassInfo();
+		wci.m_wc.hIcon = LoadIcon(m_hinst, (LPCTSTR)IDI_ICON1);
 	}
 
 	virtual HRESULT OnCreateDevice(
@@ -277,5 +280,7 @@ int WINAPI wWinMain(HINSTANCE hInstance,
 
 	SetUnhandledExceptionFilter(OnException);
 
-	return Demo().Run();
+	TCHAR path[MAX_PATH];
+	GetModuleFileName(NULL, path, MAX_PATH);
+	return Demo().Run(PathFindFileName(path));
 }

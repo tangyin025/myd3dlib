@@ -516,7 +516,7 @@ namespace my
 			return 0;
 		}
 
-		int Run(void);
+        virtual int Run(LPCTSTR szWindowName = NULL);
 
         void CreateDevice(D3D_FEATURE_LEVEL reqFL, bool bWindowed = true, int nSuggestedWidth = 0, int nSuggestedHeight = 0);
 

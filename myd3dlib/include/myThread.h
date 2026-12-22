@@ -230,9 +230,7 @@ namespace my
 
 		HINSTANCE GetHandle(void) const;
 
-		static std::basic_string<TCHAR> GetModuleFileName(void);
-
-		int Run(void);
+		virtual int Run(LPCTSTR szWindowName = NULL);
 	};
 
 	typedef boost::shared_ptr<Application> ApplicationPtr;

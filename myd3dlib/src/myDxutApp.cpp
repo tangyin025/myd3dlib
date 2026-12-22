@@ -288,7 +288,7 @@ LRESULT DxutApp::MsgProc(
 	return 0;
 }
 
-int DxutApp::Run(void)
+int DxutApp::Run(LPCTSTR szWindowName)
 {
 	m_wnd = DxutWindowPtr(new DxutWindow());
 	CRect desktopRect;
@@ -296,7 +296,7 @@ int DxutApp::Run(void)
 	CRect clientRect(0, 0, m_WindowBackBufferWidthAtModeChange, m_WindowBackBufferHeightAtModeChange);
 	AdjustWindowRect(&clientRect, DxutWindow::GetWndStyle(0), FALSE);
 	clientRect.MoveToXY((desktopRect.Width() - clientRect.Width()) / 2, (desktopRect.Height() - clientRect.Height()) / 2);
-	m_wnd->Create(NULL, clientRect, GetModuleFileName().c_str());
+	m_wnd->Create(NULL, clientRect, szWindowName);
 
 	MSG msg = {0};
 

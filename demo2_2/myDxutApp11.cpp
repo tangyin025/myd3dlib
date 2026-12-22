@@ -151,7 +151,7 @@ BOOL DxutWindow11::ProcessWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	return FALSE;
 }
 
-int DxutApp11::Run(void)
+int DxutApp11::Run(LPCTSTR szWindowName)
 {
 	m_wnd.reset(new DxutWindow11());
 	CRect desktopRect;
@@ -159,7 +159,7 @@ int DxutApp11::Run(void)
 	CRect clientRect(0, 0, 800, 600);
 	AdjustWindowRect(&clientRect, WS_OVERLAPPEDWINDOW, FALSE);
 	clientRect.MoveToXY((desktopRect.Width() - clientRect.Width()) / 2, (desktopRect.Height() - clientRect.Height()) / 2);
-	m_wnd->Create(NULL, clientRect, GetModuleFileName().c_str());
+	m_wnd->Create(NULL, clientRect, szWindowName);
 
 	try
 	{

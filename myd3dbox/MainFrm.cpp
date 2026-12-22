@@ -3447,16 +3447,24 @@ void CMainFrame::OnUpdateFrameTitle(BOOL bAddToTitle)
 		{
 			CString strTitle;
 			strTitle.LoadString(AFX_IDS_UNTITLED);
-			UpdateFrameTitleForDocument(strTitle);
+			UpdateFrameTitleForDocument(strTitle, ms2ts(theApp.m_DirList.front()->m_dir.c_str()).c_str());
 		}
 		else
 		{
-			UpdateFrameTitleForDocument(m_strPathName);
+			my::ResourceMgr::ResourceDirPtrList::iterator dir_iter = theApp.m_DirList.begin();
+			for (; dir_iter != theApp.m_DirList.end(); dir_iter++)
+			{
+				std::string ret = (*dir_iter)->GetRelativePath(m_strPathName);
+				if (!ret.empty())
+				{
+					UpdateFrameTitleForDocument(ms2ts(ret.c_str()).c_str(), ms2ts((*dir_iter)->m_dir.c_str()).c_str());
+				}
+			}
 		}
 	}
 	else
 	{
-		UpdateFrameTitleForDocument(NULL);
+		UpdateFrameTitleForDocument(NULL, m_strTitle);
 	}
 
 	//__super::OnUpdateFrameTitle(bAddToTitle);
@@ -3792,4 +3800,56 @@ void CMainFrame::OnUpdateComponentSound(CCmdUI* pCmdUI)
 {
 	// TODO: Add your command update UI handler code here
 	pCmdUI->Enable(!m_selactors.empty());
+}
+
+
+void CMainFrame::UpdateFrameTitleForDocument(LPCTSTR lpszDocName, LPCTSTR strTitle)
+{
+	// TODO: Add your implementation code here.
+	CString WindowText;
+
+	if (GetStyle() & FWS_PREFIXTITLE)
+	{
+		// get name of currently active view
+		if (lpszDocName != NULL)
+		{
+			WindowText += lpszDocName;
+
+			// add current window # if needed
+			if (m_nWindow > 0)
+			{
+				TCHAR szText[32];
+
+				// :%d will produce a maximum of 11 TCHARs
+				_stprintf_s(szText, _countof(szText), _T(":%d"), m_nWindow);
+				WindowText += szText;
+			}
+			WindowText += _T(" - ");
+		}
+		WindowText += strTitle;
+	}
+	else
+	{
+		// get name of currently active view
+		WindowText += strTitle;
+		if (lpszDocName != NULL)
+		{
+			WindowText += _T(" - ");
+			WindowText += lpszDocName;
+
+			// add current window # if needed
+			if (m_nWindow > 0)
+			{
+				TCHAR szText[32];
+
+				// :%d will produce a maximum of 11 TCHARs
+				_stprintf_s(szText, _countof(szText), _T(":%d"), m_nWindow);
+				WindowText += szText;
+			}
+		}
+	}
+
+	// set title if changed, but don't remove completely
+	// Note: will be excessive for MDI Frame with maximized child
+	AfxSetWindowText(m_hWnd, (LPCTSTR)WindowText);
 }

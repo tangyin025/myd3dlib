@@ -258,7 +258,7 @@ namespace my
 			LPARAM lParam,
 			bool * pbNoFurtherProcessing);
 
-		int Run(void);
+		virtual int Run(LPCTSTR szWindowName = NULL);
 
 		HRESULT DXUTFindValidD3D9DeviceSettings(
 			DXUTD3D9DeviceSettings * pOut,

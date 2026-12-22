@@ -279,6 +279,7 @@ public:
 	afx_msg void OnUpdateEditPaste(CCmdUI* pCmdUI);
 	afx_msg void OnComponentSound();
 	afx_msg void OnUpdateComponentSound(CCmdUI* pCmdUI);
+	void UpdateFrameTitleForDocument(LPCTSTR lpszDocName, LPCTSTR strTitle);
 };
 
 

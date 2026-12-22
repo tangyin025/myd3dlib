@@ -789,19 +789,10 @@ HINSTANCE Application::GetHandle(void) const
 	return m_hinst;
 }
 
-std::basic_string<TCHAR> Application::GetModuleFileName(void)
-{
-	std::basic_string<TCHAR> ret;
-	ret.resize(MAX_PATH);
-	ret.resize(::GetModuleFileName(NULL, &ret[0], (DWORD)ret.size()));
-
-	return ret;
-}
-
-int Application::Run(void)
+int Application::Run(LPCTSTR szWindowName)
 {
 	WindowPtr wnd(new Window());
-	wnd->Create(NULL, Window::rcDefault, GetModuleFileName().c_str());
+	wnd->Create(NULL, Window::rcDefault, szWindowName);
 	wnd->ShowWindow(SW_SHOW);
 
 	MSG msg;

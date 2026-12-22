@@ -508,7 +508,9 @@ INT WINAPI wWinMain( HINSTANCE, HINSTANCE, LPWSTR, int )
 
 	SetUnhandledExceptionFilter(OnException);
 
-	return Demo().Run();
+	TCHAR path[MAX_PATH];
+	GetModuleFileName(NULL, path, MAX_PATH);
+	return Demo().Run(PathFindFileName(path));
 
-	//return DxutApp11().Run();
+	//return DxutApp11().Run(_T("aaa"));
 }
