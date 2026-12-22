@@ -130,40 +130,7 @@ void MaterialParameterFloat4::Set(my::Effect * shader, LPARAM lparam, RenderPipe
 
 MaterialParameterTexture::~MaterialParameterTexture(void)
 {
-	if (IsRequested())
-	{
-		_ASSERT(false); ReleaseResource();
-	}
-}
-
-void MaterialParameterTexture::OnTextureReady(my::DeviceResourceBasePtr res)
-{
-	m_Texture = boost::dynamic_pointer_cast<my::BaseTexture>(res);
-}
-
-void MaterialParameterTexture::RequestResource(void)
-{
-	MaterialParameter::RequestResource();
-
-	if (!m_TexturePath.empty())
-	{
-		_ASSERT(!m_Texture && m_Owner && m_Owner->m_Cmp);
-
-		my::ResourceMgr::getSingleton().LoadTextureAsync(m_TexturePath.c_str(), boost::bind(&MaterialParameterTexture::OnTextureReady, this, boost::placeholders::_1),
-			(m_Owner->m_Cmp->m_LodMask & Component::LOD0) ? Component::ResPriorityLod0 : (m_Owner->m_Cmp->m_LodMask & Component::LOD1) ? Component::ResPriorityLod1 : Component::ResPriorityLod2);
-	}
-}
-
-void MaterialParameterTexture::ReleaseResource(void)
-{
-	MaterialParameter::ReleaseResource();
-
-	if (!m_TexturePath.empty())
-	{
-		my::ResourceMgr::getSingleton().RemoveIORequestCallback(m_TexturePath, boost::bind(&MaterialParameterTexture::OnTextureReady, this, boost::placeholders::_1));
-
-		m_Texture.reset();
-	}
+	_ASSERT(!m_Texture);
 }
 
 void MaterialParameterTexture::Set(my::Effect * shader, LPARAM lparam, RenderPipeline::IRenderContext * pRC)
@@ -268,20 +235,50 @@ void Material::OnResetShader(void)
 
 void Material::RequestResource(void)
 {
-	MaterialParameterPtrList::iterator param_iter = m_ParameterList.begin();
-	for (; param_iter != m_ParameterList.end(); param_iter++)
+	m_Requested = true;
+
+	for (int i = 0; i < m_ParameterList.size(); i++)
 	{
-		(*param_iter)->RequestResource();
+		if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
+		{
+			const MaterialParameterTexture * text_param = static_cast<const MaterialParameterTexture*>(m_ParameterList[i].get());
+			if (!text_param->m_TexturePath.empty())
+			{
+				_ASSERT(!text_param->m_Texture && m_Cmp);
+				
+				my::ResourceMgr::getSingleton().LoadTextureAsync(text_param->m_TexturePath.c_str(), boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i),
+					(m_Cmp->m_LodMask & Component::LOD0) ? Component::ResPriorityLod0 : (m_Cmp->m_LodMask & Component::LOD1) ? Component::ResPriorityLod1 : Component::ResPriorityLod2);
+			}
+		}
 	}
 }
 
 void Material::ReleaseResource(void)
 {
-	MaterialParameterPtrList::iterator param_iter = m_ParameterList.begin();
-	for (; param_iter != m_ParameterList.end(); param_iter++)
+	m_Requested = false;
+
+	for (int i = 0; i < m_ParameterList.size(); i++)
 	{
-		(*param_iter)->ReleaseResource();
+		if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
+		{
+			MaterialParameterTexture* text_param = static_cast<MaterialParameterTexture*>(m_ParameterList[i].get());
+			if (!text_param->m_TexturePath.empty())
+			{
+				my::ResourceMgr::getSingleton().RemoveIORequestCallback(text_param->m_TexturePath, boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i));
+
+				text_param->m_Texture.reset();
+			}
+		}
 	}
+}
+
+void Material::OnTextureReady(my::DeviceResourceBasePtr res, int i)
+{
+	_ASSERT(m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture);
+
+	_ASSERT(!dynamic_cast<MaterialParameterTexture*>(m_ParameterList[i].get())->m_Texture);
+
+	dynamic_cast<MaterialParameterTexture*>(m_ParameterList[i].get())->m_Texture = boost::dynamic_pointer_cast<my::BaseTexture>(res);
 }
 
 void Material::OnSetShader(IDirect3DDevice9 * pd3dDevice, my::Effect * shader, LPARAM lparam, RenderPipeline::IRenderContext * pRC)
@@ -538,119 +535,119 @@ void Material::ParseShaderParameters(void)
 	}
 }
 
-MaterialParameter * Material::GetParameter(const char* Name) const
+int Material::GetParameter(const char* Name) const
 {
 	MaterialParameterPtrList::const_iterator param_iter = m_ParameterList.begin();
 	for (; param_iter != m_ParameterList.end(); param_iter++)
 	{
 		if ((*param_iter)->m_Name == Name)
 		{
-			return param_iter->get();
+			return std::distance(m_ParameterList.begin(), param_iter);
 		}
 	}
-	return NULL;
+	return -1;
 }
 
 template <>
 void Material::SetParameter<CPoint>(const char* Name, const CPoint& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterInt2(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeInt2)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeInt2)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have int2 param: %s", Name).c_str());
 		return;
 	}
-	dynamic_cast<MaterialParameterInt2*>(param)->m_Value = Value;
+	dynamic_cast<MaterialParameterInt2*>(m_ParameterList[i].get())->m_Value = Value;
 }
 
 template <>
 void Material::SetParameter<float>(const char* Name, const float& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterFloat(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeFloat)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeFloat)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have float param: %s", Name).c_str());
 		return;
 	}
-	dynamic_cast<MaterialParameterFloat*>(param)->m_Value = Value;
+	dynamic_cast<MaterialParameterFloat*>(m_ParameterList[i].get())->m_Value = Value;
 }
 
 template <>
 void Material::SetParameter<my::Vector2>(const char* Name, const my::Vector2& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterFloat2(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeFloat2)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeFloat2)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have Vector2 param: %s", Name).c_str());
 		return;
 	}
-	dynamic_cast<MaterialParameterFloat2*>(param)->m_Value = Value;
+	dynamic_cast<MaterialParameterFloat2*>(m_ParameterList[i].get())->m_Value = Value;
 }
 
 template <>
 void Material::SetParameter<my::Vector3>(const char* Name, const my::Vector3& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterFloat3(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeFloat3)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeFloat3)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have Vector3 param: %s", Name).c_str());
 		return;
 	}
-	dynamic_cast<MaterialParameterFloat3*>(param)->m_Value = Value;
+	dynamic_cast<MaterialParameterFloat3*>(m_ParameterList[i].get())->m_Value = Value;
 }
 
 template <>
 void Material::SetParameter<my::Vector4>(const char* Name, const my::Vector4& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterFloat4(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeFloat4)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeFloat4)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have Vector4 param: %s", Name).c_str());
 		return;
 	}
-	dynamic_cast<MaterialParameterFloat4*>(param)->m_Value = Value;
+	dynamic_cast<MaterialParameterFloat4*>(m_ParameterList[i].get())->m_Value = Value;
 }
 
 template <>
 void Material::SetParameter<std::string>(const char* Name, const std::string& Value)
 {
-	MaterialParameter * param = GetParameter(Name);
-	if (!param)
+	int i = GetParameter(Name);
+	if (i < 0)
 	{
 		m_ParameterList.push_back(MaterialParameterPtr(new MaterialParameterTexture(this, Name, Value)));
 		return;
 	}
-	else if (param->GetParameterType() != MaterialParameter::ParameterTypeTexture)
+	else if (m_ParameterList[i]->GetParameterType() != MaterialParameter::ParameterTypeTexture)
 	{
 		my::D3DContext::getSingleton().m_EventLog(str_printf("dose not have Texture param: %s", Name).c_str());
 		return;
 	}
-	_ASSERT(!ResourceMgr::getSingleton().FindIORequestCallback(boost::bind(&MaterialParameterTexture::OnTextureReady, param, boost::placeholders::_1)));
-	_ASSERT(!dynamic_cast<MaterialParameterTexture*>(param)->m_Texture);
-	dynamic_cast<MaterialParameterTexture*>(param)->m_TexturePath = Value;
+	_ASSERT(!ResourceMgr::getSingleton().FindIORequestCallback(boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i)));
+	_ASSERT(!dynamic_cast<MaterialParameterTexture*>(m_ParameterList[i].get())->m_Texture);
+	dynamic_cast<MaterialParameterTexture*>(m_ParameterList[i].get())->m_TexturePath = Value;
 }

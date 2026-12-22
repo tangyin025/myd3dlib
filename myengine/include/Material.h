@@ -41,14 +41,11 @@ public:
 
 	D3DXHANDLE m_Handle;
 
-	bool m_Requested;
-
 protected:
 	MaterialParameter(void)
 		: m_Owner(NULL)
 		, m_Name()
 		, m_Handle(NULL)
-		, m_Requested(false)
 	{
 	}
 
@@ -56,14 +53,12 @@ protected:
 		: m_Owner(Owner)
 		, m_Name(Name)
 		, m_Handle(NULL)
-		, m_Requested(false)
 	{
 	}
 
 public:
 	virtual ~MaterialParameter(void)
 	{
-		_ASSERT(!IsRequested());
 	}
 
 	friend class boost::serialization::access;
@@ -79,27 +74,12 @@ public:
 		return ParameterTypeNone;
 	}
 
-	bool IsRequested(void) const
-	{
-		return m_Requested;
-	}
-
 	bool operator == (const MaterialParameter & rhs) const;
 
 	void Init(my::Effect * shader);
 
 	virtual void Set(my::Effect * shader, LPARAM lparam, RenderPipeline::IRenderContext * pRC)
 	{
-	}
-
-	virtual void RequestResource(void)
-	{
-		m_Requested = true;
-	}
-
-	virtual void ReleaseResource(void)
-	{
-		m_Requested = false;
 	}
 };
 
@@ -330,12 +310,6 @@ public:
 		return ParameterTypeTexture;
 	}
 
-	void OnTextureReady(my::DeviceResourceBasePtr res);
-
-	virtual void RequestResource(void);
-
-	virtual void ReleaseResource(void);
-
 	virtual void Set(my::Effect * shader, LPARAM lparam, RenderPipeline::IRenderContext * pRC);
 };
 
@@ -426,6 +400,8 @@ public:
 
 	MaterialParameterPtrList m_ParameterList;
 
+	bool m_Requested;
+
 public:
 	Material(void)
 		: m_Cmp(NULL)
@@ -438,11 +414,13 @@ public:
 		, m_AlphaRef(0x00000001)
 		, m_AlphaFunc(D3DCMP_GREATEREQUAL)
 		, m_BlendMode(BlendModeNone)
+		, m_Requested(false)
 	{
 	}
 
 	virtual ~Material(void)
 	{
+		_ASSERT(!IsRequested());
 	}
 
 	friend class boost::serialization::access;
@@ -459,6 +437,11 @@ public:
 		boost::serialization::split_member(ar, *this, version);
 	}
 
+	bool IsRequested(void) const
+	{
+		return m_Requested;
+	}
+
 	bool operator == (const Material & rhs) const;
 
 	virtual MaterialPtr Clone(void) const;
@@ -469,11 +452,13 @@ public:
 
 	void ReleaseResource(void);
 
+	void OnTextureReady(my::DeviceResourceBasePtr res, int i);
+
 	void OnSetShader(IDirect3DDevice9 * pd3dDevice, my::Effect * shader, LPARAM lparam, RenderPipeline::IRenderContext * pRC);
 
 	void ParseShaderParameters(void);
 
-	MaterialParameter * GetParameter(const char* Name) const;
+	int GetParameter(const char* Name) const;
 
 	template <typename T>
 	void SetParameter(const char* Name, const T& Value);

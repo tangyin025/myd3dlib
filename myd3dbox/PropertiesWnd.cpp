@@ -4305,9 +4305,16 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 			UpdatePropertiesMaterialParameter(pProp->GetParent(), i, mtl->m_ParameterList[i].get());
 			return 0;
 		}
-		mtl->m_ParameterList[i]->ReleaseResource();
+		bool requested = mtl->IsRequested();
+		if (requested)
+		{
+			mtl->ReleaseResource();
+		}
 		boost::dynamic_pointer_cast<MaterialParameterTexture>(mtl->m_ParameterList[i])->m_TexturePath = path;
-		mtl->m_ParameterList[i]->RequestResource();
+		if (requested)
+		{
+			mtl->RequestResource();
+		}
 		my::EventArg arg;
 		pFrame->m_EventAttributeChanged(&arg);
 		break;
