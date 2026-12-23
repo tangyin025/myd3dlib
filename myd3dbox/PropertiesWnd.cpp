@@ -4093,10 +4093,12 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 			UpdatePropertiesMaterial(pProp->GetParent(), material);
 			return 0;
 		}
-		material->ReleaseResource();
+		Component* cmp = (Component*)pProp->GetParent()->GetParent()->GetValue().pulVal;
+		int ReqCount = material->RequestCount();
+		material->RemoveRequest(cmp, ReqCount);
 		material->m_Shader = path;
 		material->ParseShaderParameters();
-		material->RequestResource();
+		material->AddRequest(cmp, ReqCount);
 		UpdatePropertiesMaterial(pProp->GetParent(), material);
 		m_wndPropList.AdjustLayout();
 		my::EventArg arg;
@@ -4111,7 +4113,6 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 		//case PropertySphericalEmitter:
 		//case PropertyTerrain:
 		//{
-			Component* cmp = (Component*)pProp->GetParent()->GetParent()->GetValue().pulVal;
 			cmp->OnResetShader();
 		//	break;
 		//}
@@ -4305,16 +4306,11 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 			UpdatePropertiesMaterialParameter(pProp->GetParent(), i, mtl->m_ParameterList[i].get());
 			return 0;
 		}
-		bool requested = mtl->IsRequested();
-		if (requested)
-		{
-			mtl->ReleaseResource();
-		}
+		Component* cmp = (Component*)pProp->GetParent()->GetParent()->GetParent()->GetValue().pulVal;
+		int ReqCount = mtl->RequestCount();
+		mtl->RemoveRequest(cmp, ReqCount);
 		boost::dynamic_pointer_cast<MaterialParameterTexture>(mtl->m_ParameterList[i])->m_TexturePath = path;
-		if (requested)
-		{
-			mtl->RequestResource();
-		}
+		mtl->AddRequest(cmp, ReqCount);
 		my::EventArg arg;
 		pFrame->m_EventAttributeChanged(&arg);
 		break;

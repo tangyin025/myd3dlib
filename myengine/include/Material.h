@@ -355,8 +355,6 @@ class Material
 	, public boost::enable_shared_from_this<Material>
 {
 public:
-	Component* m_Cmp;
-
 	enum BlendMode
 	{
 		BlendModeNone = 0,
@@ -400,12 +398,11 @@ public:
 
 	MaterialParameterPtrList m_ParameterList;
 
-	bool m_Requested;
+	int m_RequestCount;
 
 public:
 	Material(void)
-		: m_Cmp(NULL)
-		, m_PassMask(0)
+		: m_PassMask(0)
 		, m_CullMode(D3DCULL_CW)
 		, m_ZEnable(true)
 		, m_ZWriteEnable(true)
@@ -414,13 +411,13 @@ public:
 		, m_AlphaRef(0x00000001)
 		, m_AlphaFunc(D3DCMP_GREATEREQUAL)
 		, m_BlendMode(BlendModeNone)
-		, m_Requested(false)
+		, m_RequestCount(0)
 	{
 	}
 
 	virtual ~Material(void)
 	{
-		_ASSERT(!IsRequested());
+		_ASSERT(RequestCount() == 0);
 	}
 
 	friend class boost::serialization::access;
@@ -437,9 +434,9 @@ public:
 		boost::serialization::split_member(ar, *this, version);
 	}
 
-	bool IsRequested(void) const
+	int RequestCount(void) const
 	{
-		return m_Requested;
+		return m_RequestCount;
 	}
 
 	bool operator == (const Material & rhs) const;
@@ -448,9 +445,9 @@ public:
 
 	virtual void OnResetShader(void);
 
-	void RequestResource(void);
+	void AddRequest(Component * cmp, unsigned short req_count = 1);
 
-	void ReleaseResource(void);
+	void RemoveRequest(Component* cmp, unsigned short req_count = 1);
 
 	void OnTextureReady(my::DeviceResourceBasePtr res, int i);
 

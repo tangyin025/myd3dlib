@@ -233,43 +233,57 @@ void Material::OnResetShader(void)
 	}
 }
 
-void Material::RequestResource(void)
+void Material::AddRequest(Component* cmp, unsigned short req_count)
 {
-	m_Requested = true;
+	int NewRequestCount = m_RequestCount + req_count;
 
-	for (int i = 0; i < m_ParameterList.size(); i++)
+	if (m_RequestCount <= 0 && NewRequestCount > 0)
 	{
-		if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
+		_ASSERT(RequestCount() == 0);
+
+		for (int i = 0; i < m_ParameterList.size(); i++)
 		{
-			const MaterialParameterTexture * text_param = static_cast<const MaterialParameterTexture*>(m_ParameterList[i].get());
-			if (!text_param->m_TexturePath.empty())
+			if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
 			{
-				_ASSERT(!text_param->m_Texture && m_Cmp);
-				
-				my::ResourceMgr::getSingleton().LoadTextureAsync(text_param->m_TexturePath.c_str(), boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i),
-					(m_Cmp->m_LodMask & Component::LOD0) ? Component::ResPriorityLod0 : (m_Cmp->m_LodMask & Component::LOD1) ? Component::ResPriorityLod1 : Component::ResPriorityLod2);
+				const MaterialParameterTexture* text_param = static_cast<const MaterialParameterTexture*>(m_ParameterList[i].get());
+				if (!text_param->m_TexturePath.empty())
+				{
+					_ASSERT(!text_param->m_Texture);
+
+					my::ResourceMgr::getSingleton().LoadTextureAsync(text_param->m_TexturePath.c_str(), boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i),
+						(cmp->m_LodMask & Component::LOD0) ? Component::ResPriorityLod0 : (cmp->m_LodMask & Component::LOD1) ? Component::ResPriorityLod1 : Component::ResPriorityLod2);
+				}
 			}
 		}
 	}
+
+	m_RequestCount = NewRequestCount;
 }
 
-void Material::ReleaseResource(void)
+void Material::RemoveRequest(Component* cmp, unsigned short req_count)
 {
-	m_Requested = false;
+	int NewRequestCount = m_RequestCount - req_count;
 
-	for (int i = 0; i < m_ParameterList.size(); i++)
+	if (m_RequestCount >= 1 && NewRequestCount < 1)
 	{
-		if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
-		{
-			MaterialParameterTexture* text_param = static_cast<MaterialParameterTexture*>(m_ParameterList[i].get());
-			if (!text_param->m_TexturePath.empty())
-			{
-				my::ResourceMgr::getSingleton().RemoveIORequestCallback(text_param->m_TexturePath, boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i));
+		_ASSERT(NewRequestCount == 0);
 
-				text_param->m_Texture.reset();
+		for (int i = 0; i < m_ParameterList.size(); i++)
+		{
+			if (m_ParameterList[i]->GetParameterType() == MaterialParameter::ParameterTypeTexture)
+			{
+				MaterialParameterTexture* text_param = static_cast<MaterialParameterTexture*>(m_ParameterList[i].get());
+				if (!text_param->m_TexturePath.empty())
+				{
+					my::ResourceMgr::getSingleton().RemoveIORequestCallback(text_param->m_TexturePath, boost::bind(&Material::OnTextureReady, this, boost::placeholders::_1, i));
+
+					text_param->m_Texture.reset();
+				}
 			}
 		}
 	}
+
+	m_RequestCount = NewRequestCount;
 }
 
 void Material::OnTextureReady(my::DeviceResourceBasePtr res, int i)
